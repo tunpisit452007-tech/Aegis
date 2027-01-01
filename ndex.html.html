@@ -1,0 +1,1939 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+<meta name="apple-mobile-web-app-capable" content="yes" />
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+<meta name="theme-color" content="#030712" />
+<meta name="description" content="AEGIS OS 9.1 — Command-First Personal Intelligence Workspace" />
+<link rel="manifest" href="./manifest.webmanifest" />
+<link rel="icon" href="./aegis-icon.svg" type="image/svg+xml" />
+<link rel="apple-touch-icon" sizes="180x180" href="./aegis-icon-180.png" />
+<title>AEGIS OS 9.1</title>
+<style>
+  :root {
+    --bg: #030712;
+    --line-strong: rgba(56, 189, 248, 0.34);
+    --text: #e2e8f0;
+    --muted: #7c93b0;
+    --cyan: #38bdf8;
+    --amber: #f59e0b;
+    --emerald: #10b981;
+    --violet: #a78bfa;
+    --rose: #fb7185;
+    --accent: #38bdf8;
+    --safe-top: env(safe-area-inset-top, 16px);
+    --safe-bot: env(safe-area-inset-bottom, 16px);
+    --mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    --sans: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Segoe UI", Roboto, "Noto Sans Thai", sans-serif;
+  }
+
+  * {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  html, body {
+    width: 100%;
+    height: 100%;
+    background: var(--bg);
+    color: var(--text);
+    font-family: var(--sans);
+    overflow: hidden;
+    user-select: none;
+  }
+
+  body {
+    background:
+      radial-gradient(circle at 50% 24%, rgba(56, 189, 248, 0.10), transparent 46%),
+      radial-gradient(circle at 50% 100%, rgba(14, 165, 233, 0.08), transparent 42%),
+      linear-gradient(180deg, #02050d 0%, #040b18 52%, #02060f 100%);
+  }
+
+  body::after {
+    content: "";
+    position: fixed;
+    inset: 0;
+    pointer-events: none;
+    background: repeating-linear-gradient(
+      0deg,
+      rgba(255, 255, 255, 0.012) 0px,
+      rgba(255, 255, 255, 0.012) 1px,
+      transparent 1px,
+      transparent 3px
+    );
+    opacity: 0.45;
+    z-index: 1;
+  }
+
+  .app {
+    position: relative;
+    z-index: 2;
+    display: flex;
+    flex-direction: column;
+    height: 100dvh;
+    width: 100%;
+    max-width: 560px;
+    margin: 0 auto;
+    padding: calc(var(--safe-top) + 6px) 18px calc(var(--safe-bot) + 12px);
+  }
+
+  .status-line {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    height: 28px;
+    flex-shrink: 0;
+    padding: 0 2px;
+  }
+
+  .brand {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-family: var(--mono);
+    font-size: 11px;
+    letter-spacing: 0.24em;
+    color: rgba(226, 232, 240, 0.88);
+    text-transform: uppercase;
+  }
+
+  .pulse-dot {
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: var(--accent);
+    box-shadow: 0 0 12px var(--accent);
+    transition: background 0.35s ease, box-shadow 0.35s ease;
+    animation: breathe 2.6s ease-in-out infinite;
+  }
+
+  @keyframes breathe {
+    0%, 100% { transform: scale(1); opacity: 0.82; }
+    50% { transform: scale(1.25); opacity: 1; }
+  }
+
+  .state-meta {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-family: var(--mono);
+    font-size: 10px;
+    letter-spacing: 0.14em;
+    color: var(--muted);
+    text-transform: uppercase;
+  }
+
+  .state-label {
+    color: var(--accent);
+    transition: color 0.35s ease;
+  }
+
+  .mini-meta {
+    opacity: 0.68;
+  }
+
+  .core-stage {
+    position: relative;
+    isolation: isolate;
+    flex: 0 0 clamp(220px, 34dvh, 310px);
+    min-height: 220px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin-top: 2px;
+    margin-bottom: 4px;
+    overflow: hidden;
+  }
+
+  /* Static hologram fallback: remains visible in file-preview apps that block JS. */
+  .core-stage::before,
+  .core-stage::after {
+    content: "";
+    position: absolute;
+    left: 50%;
+    top: 46%;
+    transform: translate(-50%, -50%);
+    border-radius: 50%;
+    pointer-events: none;
+    z-index: 0;
+  }
+  .core-stage::before {
+    width: min(64vw, 238px);
+    aspect-ratio: 1;
+    background:
+      radial-gradient(circle, rgba(186,230,253,.92) 0 2%, rgba(56,189,248,.62) 5%, rgba(14,165,233,.20) 19%, transparent 42%),
+      repeating-radial-gradient(circle, transparent 0 27px, rgba(56,189,248,.25) 28px 29px, transparent 30px 43px);
+    box-shadow: 0 0 44px rgba(14,165,233,.16), inset 0 0 30px rgba(56,189,248,.10);
+    animation: fallbackPulse 4s ease-in-out infinite;
+  }
+  .core-stage::after {
+    width: min(78vw, 286px);
+    aspect-ratio: 1;
+    border: 1px solid rgba(56,189,248,.24);
+    box-shadow: 0 0 28px rgba(56,189,248,.12), inset 0 0 24px rgba(56,189,248,.05);
+    transform: translate(-50%, -50%) rotateX(66deg);
+    animation: fallbackOrbit 16s linear infinite;
+  }
+  @keyframes fallbackPulse {
+    0%, 100% { opacity: .68; scale: .94; }
+    50% { opacity: 1; scale: 1.04; }
+  }
+  @keyframes fallbackOrbit { to { rotate: 360deg; } }
+  .js-core-ready .core-stage::before,
+  .js-core-ready .core-stage::after { opacity: 0; }
+
+  canvas#coreCanvas {
+    position: relative;
+    z-index: 1;
+    width: 100%;
+    height: 100%;
+    display: block;
+    touch-action: none;
+  }
+
+  .core-caption {
+    position: absolute;
+    bottom: 2px;
+    left: 50%;
+    transform: translateX(-50%);
+    font-family: var(--mono);
+    font-size: 10px;
+    letter-spacing: 0.16em;
+    color: rgba(148, 163, 184, 0.72);
+    text-transform: uppercase;
+    white-space: nowrap;
+    pointer-events: none;
+    transition: color 0.3s ease;
+  }
+
+  .stream {
+    flex: 1 1 auto;
+    min-height: 0;
+    overflow-y: auto;
+    padding: 8px 2px 12px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    scroll-behavior: smooth;
+    user-select: text;
+    -webkit-mask-image: linear-gradient(to bottom, transparent 0%, black 10%, black 100%);
+    mask-image: linear-gradient(to bottom, transparent 0%, black 10%, black 100%);
+  }
+
+  .stream::-webkit-scrollbar {
+    width: 0;
+    height: 0;
+  }
+
+  .boot-fallback {
+    align-self: flex-start;
+    max-width: 93%;
+    color: rgba(226,232,240,.88);
+    background: rgba(8,17,36,.58);
+    border: 1px solid rgba(148,163,184,.14);
+    border-left: 2px solid var(--cyan);
+    border-radius: 4px 16px 16px 16px;
+    padding: 10px 13px;
+    font-size: 14px;
+    line-height: 1.56;
+  }
+
+  .msg {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    max-width: 93%;
+    animation: rise 0.28s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    opacity: 0;
+    transform: translateY(6px);
+  }
+
+  @keyframes rise {
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  .msg.user {
+    align-self: flex-end;
+    align-items: flex-end;
+  }
+
+  .msg.aegis {
+    align-self: flex-start;
+    align-items: flex-start;
+  }
+
+  .bubble {
+    font-size: 14px;
+    line-height: 1.56;
+    letter-spacing: 0.005em;
+    white-space: pre-wrap;
+    word-break: break-word;
+  }
+
+  .msg.user .bubble {
+    background: rgba(56, 189, 248, 0.12);
+    border: 1px solid rgba(56, 189, 248, 0.26);
+    color: #f0f9ff;
+    padding: 9px 13px;
+    border-radius: 16px 16px 4px 16px;
+  }
+
+  .msg.aegis .bubble {
+    background: rgba(8, 17, 36, 0.58);
+    border: 1px solid rgba(148, 163, 184, 0.14);
+    border-left: 2px solid var(--accent);
+    color: var(--text);
+    padding: 10px 13px;
+    border-radius: 4px 16px 16px 16px;
+  }
+
+  .msg.aegis.confirm .bubble {
+    border-left-color: var(--violet);
+    background: rgba(30, 22, 62, 0.44);
+    border-color: rgba(167, 139, 250, 0.28);
+  }
+
+  .msg.aegis.done .bubble {
+    border-left-color: var(--emerald);
+  }
+
+  .msg.aegis.debate .bubble {
+    border-left-color: var(--amber);
+    background: rgba(40, 26, 8, 0.36);
+    border-color: rgba(245, 158, 11, 0.26);
+  }
+
+  .trace {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 6px;
+    font-family: var(--mono);
+    font-size: 10px;
+    letter-spacing: 0.08em;
+    color: var(--muted);
+    padding-left: 2px;
+  }
+
+  .trace-tag {
+    color: var(--accent);
+    opacity: 0.92;
+  }
+
+  .trace-sep {
+    opacity: 0.35;
+  }
+
+  .command-wrap {
+    flex-shrink: 0;
+    padding-top: 8px;
+  }
+
+  .command-form {
+    position: relative;
+    display: flex;
+    align-items: center;
+    background: rgba(7, 15, 31, 0.80);
+    border: 1px solid var(--line-strong);
+    border-radius: 999px;
+    padding: 6px 8px 6px 18px;
+    backdrop-filter: blur(18px);
+    -webkit-backdrop-filter: blur(18px);
+    box-shadow:
+      0 10px 30px rgba(0, 0, 0, 0.45),
+      inset 0 1px 0 rgba(255, 255, 255, 0.06);
+    transition: border-color 0.25s ease, box-shadow 0.25s ease;
+  }
+
+  .command-form:focus-within {
+    border-color: var(--accent);
+    box-shadow:
+      0 0 0 1px rgba(56, 189, 248, 0.16),
+      0 0 26px rgba(56, 189, 248, 0.16),
+      0 12px 32px rgba(0, 0, 0, 0.52);
+  }
+
+  .cmd-input {
+    flex: 1 1 auto;
+    min-width: 0;
+    background: transparent;
+    border: none;
+    outline: none;
+    color: #f8fafc;
+    font-family: var(--sans);
+    font-size: 15px;
+    line-height: 1.4;
+    padding: 6px 6px 6px 0;
+  }
+
+  .cmd-input::placeholder {
+    color: rgba(148, 163, 184, 0.58);
+  }
+
+  .cmd-send {
+    flex-shrink: 0;
+    width: 34px;
+    height: 34px;
+    border-radius: 50%;
+    border: 1px solid rgba(56, 189, 248, 0.35);
+    background: rgba(56, 189, 248, 0.16);
+    color: #e0f2fe;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    transition: transform 0.16s ease, background 0.2s ease, border-color 0.2s ease;
+  }
+
+  .cmd-send:active {
+    transform: scale(0.92);
+    background: rgba(56, 189, 248, 0.28);
+  }
+
+  .cmd-send svg {
+    width: 15px;
+    height: 15px;
+    stroke: currentColor;
+    stroke-width: 2;
+    fill: none;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+
+  .quiet-hint {
+    margin-top: 7px;
+    text-align: center;
+    font-family: var(--mono);
+    font-size: 10px;
+    letter-spacing: 0.08em;
+    color: rgba(124, 147, 176, 0.58);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .dots {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    padding: 4px 2px;
+  }
+
+  .dots span {
+    width: 5px;
+    height: 5px;
+    border-radius: 50%;
+    background: var(--accent);
+    opacity: 0.35;
+    animation: dotPulse 1.1s infinite ease-in-out;
+  }
+
+  .dots span:nth-child(2) { animation-delay: 0.18s; }
+  .dots span:nth-child(3) { animation-delay: 0.36s; }
+
+  @keyframes dotPulse {
+    0%, 100% { opacity: 0.28; transform: scale(0.88); }
+    50% { opacity: 1; transform: scale(1.15); }
+  }
+</style>
+</head>
+<body>
+<div class="app">
+  <header class="status-line">
+    <div class="brand">
+      <span class="pulse-dot" id="pulseDot"></span>
+      <span>AEGIS OS</span>
+    </div>
+    <div class="state-meta">
+      <span class="mini-meta" id="routeBadge">AUTO ROUTE</span>
+      <span class="state-label" id="stateLabel">STANDBY</span>
+    </div>
+  </header>
+
+  <section class="core-stage" aria-label="AEGIS Holographic Core">
+    <canvas id="coreCanvas"></canvas>
+    <div class="core-caption" id="coreCaption">EVOLVING • ZERO-BUTTON</div>
+  </section>
+
+  <main class="stream" id="stream" aria-live="polite">
+    <div class="boot-fallback" id="bootFallback">AEGIS OS พร้อมเริ่มต้น • Command-First Interface<br>พิมพ์คำสั่งในช่องด้านล่างเมื่อเปิดผ่านเบราว์เซอร์ที่รองรับ JavaScript</div>
+  </main>
+
+  <footer class="command-wrap">
+    <form class="command-form" id="cmdForm" autocomplete="off">
+      <input
+        id="cmdInput"
+        class="cmd-input"
+        type="text"
+        inputmode="text"
+        enterkeyhint="send"
+        placeholder="สั่งงาน Aegis..."
+        aria-label="สั่งงาน Aegis"
+      />
+      <button type="submit" class="cmd-send" id="cmdSend" aria-label="ส่งคำสั่ง">
+        <svg viewBox="0 0 24 24">
+          <path d="M5 12h14"></path>
+          <path d="m13 6 6 6-6 6"></path>
+        </svg>
+      </button>
+    </form>
+    <div class="quiet-hint" id="quietHint">ลองพิมพ์: "ดีเบต ..." • "ดูกราฟความจำ" • "ดูวิวัฒนาการ"</div>
+  </footer>
+  <input id="backupImportInput" type="file" accept="application/json,.json" hidden aria-hidden="true" />
+</div>
+
+<script>
+(() => {
+  const STORAGE_KEY = 'aegis_jarvis_os_v9_evolution';
+  const LEGACY_KEYS = ['aegis_jarvis_os_v8_apex', 'aegis_jarvis_os_v7_auto', 'aegis_jarvis_os_v6_cmd', 'aegis_jarvis_os_v3', 'aegis_os_v2'];
+
+  const MODELS = {
+    'gemini-2.5-flash': { label: 'GEMINI 2.5', aliases: ['gemini', 'เจมิไน', 'แฟลช', 'flash'] },
+    'nvidia-nim': { label: 'NVIDIA NIM', aliases: ['nvidia', 'nim', 'nemotron', 'เอ็นวิเดีย'] },
+    'openrouter': { label: 'OPENROUTER', aliases: ['openrouter', 'router', 'โอเพนเราเตอร์'] },
+    'deepseek-r1': { label: 'DEEPSEEK R1', aliases: ['deepseek', 'r1', 'ดีปซีค'] }
+  };
+
+  const AGENTS = {
+    CoreOps: {
+      desc: 'Python / โค้ด / ระบบ / การทดสอบ',
+      keys: ['python', 'โค้ด', 'code', 'pytest', 'bug', 'แก้บั๊ก', 'สคริปต์', 'script', 'api', 'server', 'sql', 'ระบบ', 'โปรแกรม', 'เทสต์', 'refactor']
+    },
+    VoxLab: {
+      desc: 'DXN / คอนเทนต์ / การตลาด / งานเขียน',
+      keys: ['dxn', 'คอนเทนต์', 'content', 'โพสต์', 'แคปชั่น', 'บทความ', 'การตลาด', 'ขาย', 'ลูกค้า', 'เห็ด', 'แคมเปญ', 'เขียน', 'วิดีโอ']
+    },
+    CadForge: {
+      desc: 'SolidWorks / Fusion 360 / 3D / วิศวกรรม',
+      keys: ['solidworks', 'fusion', 'cad', '3d', 'stl', 'step', 'แบบ', 'ชิ้นส่วน', 'drawing', 'กลไก', 'วิศวกรรม', 'มอเตอร์']
+    },
+    LexDesk: {
+      desc: 'วางแผน / สรุปงาน / จัดระเบียบ / วิจัย',
+      keys: ['แผน', 'plan', 'สรุป', 'วิจัย', 'เปรียบเทียบ', 'เอกสาร', 'ตาราง', 'จัดการ', 'ตรวจสอบ', 'งาน', 'เป้าหมาย']
+    }
+  };
+
+  const KNOWN_ENTITIES = ['DXN', 'Python', 'pytest', 'SolidWorks', 'Fusion 360', 'iPhone 15', 'API', 'CoreOps', 'VoxLab', 'CadForge', 'LexDesk', 'ซอฟต์แวร์', 'โฮโลแกรม', 'เห็ดหลินจือ', 'การตลาด', 'คอนเทนต์', 'สคริปต์', '3D'];
+
+  const DEFAULT_MACROS = [
+    { name: 'เริ่มวัน', steps: ['สรุปงานวันนี้', 'ดูแลความจำและงานซ้ำ'] },
+    { name: 'ปิดวัน', steps: ['เคลียร์งานที่เสร็จ', 'สรุปงานวันนี้'] },
+    { name: 'เช็กระบบ', steps: ['สถานะ', 'ดูกฎ', 'ดูมาโคร'] }
+  ];
+
+  const DEFAULT_PERSONA = () => ({
+    verbosity: 'balanced', // short | balanced | detailed
+    accepts: 0,
+    rejects: 0,
+    agentHits: { CoreOps: 0, VoxLab: 0, CadForge: 0, LexDesk: 0 },
+    traits: ['ตรงประเด็น', 'เน้นลงมือทำจริง', 'ไร้ปุ่มรกตา'],
+    evolutionNotes: []
+  });
+
+  const DEFAULT_STATE = () => ({
+    lang: 'th',
+    sound: true,
+    model: 'gemini-2.5-flash',
+    geminiKey: '',
+    tasks: [],
+    archivedCount: 0,
+    memories: [
+      { id: 'm1', text: 'โฟกัสซอฟต์แวร์ล้วนก่อน ยังไม่เชื่อมต่อฮาร์ดแวร์' },
+      { id: 'm2', text: 'ชอบหน้าจอคลีนแบบโฮโลแกรม ไม่มีปุ่มรกตา สั่งงานด้วยข้อความอย่างเดียว' }
+    ],
+    graphEdges: [
+      { id: 'e1', from: 'AEGIS', to: 'ซอฟต์แวร์', rel: 'focus' },
+      { id: 'e2', from: 'AEGIS', to: 'โฮโลแกรม', rel: 'ui' }
+    ],
+    persona: DEFAULT_PERSONA(),
+    rules: [
+      { id: 'r_route', name: 'จัดสรรเอเจนต์อัตโนมัติ', en: 'Auto-Route Agents', on: true },
+      { id: 'r_urgent', name: 'ตรวจจับงานด่วนอัตโนมัติ', en: 'Auto-Detect Urgent Priority', on: true },
+      { id: 'r_autotask', name: 'สร้างงานลงคิวอัตโนมัติจากคำสั่ง', en: 'Auto-Create Tasks', on: true },
+      { id: 'r_approval', name: 'ขอยืนยันก่อนทำงานสำคัญหรือร่างเผยแพร่', en: 'Require Confirmation for Sensitive Actions', on: true },
+      { id: 'r_hygiene', name: 'ตรวจจับงานซ้ำและความจำซ้ำอัตโนมัติ', en: 'Silent Auto-Hygiene', on: true },
+      { id: 'r_modelroute', name: 'เลือกโมเดลอัตโนมัติตามความยากของงาน', en: 'Invisible Model Routing', on: true }
+    ],
+    macros: DEFAULT_MACROS.map(m => ({ ...m, steps: [...m.steps] })),
+    commandFreq: {},
+    pending: [],
+    nextMove: null, // { command, question }
+    logs: [],
+    messages: [],
+    undoStack: []
+  });
+
+  function loadState() {
+    try {
+      const raw = localStorage.getItem(STORAGE_KEY);
+      if (raw) {
+        const parsed = JSON.parse(raw);
+        const base = DEFAULT_STATE();
+        const merged = { ...base, ...parsed };
+        merged.persona = { ...DEFAULT_PERSONA(), ...(parsed.persona || {}) };
+        if (!Array.isArray(merged.graphEdges)) merged.graphEdges = base.graphEdges;
+        if (!Array.isArray(merged.macros) || !merged.macros.length) merged.macros = base.macros;
+        if (!Array.isArray(merged.rules) || merged.rules.length < base.rules.length) {
+          merged.rules = base.rules.map(br => {
+            const existing = (parsed.rules || []).find(x => x.id === br.id);
+            return existing ? { ...br, on: Boolean(existing.on ?? existing.enabled) } : br;
+          });
+        }
+        return merged;
+      }
+      for (const k of LEGACY_KEYS) {
+        const oldRaw = localStorage.getItem(k);
+        if (oldRaw) {
+          const old = JSON.parse(oldRaw);
+          const s = DEFAULT_STATE();
+          if (Array.isArray(old.tasks)) s.tasks = old.tasks.slice(0, 80);
+          if (Array.isArray(old.memories)) s.memories = old.memories.slice(0, 80);
+          if (Array.isArray(old.macros) && old.macros.length) s.macros = old.macros;
+          if (Array.isArray(old.rules)) {
+            s.rules = s.rules.map(r => {
+              const found = old.rules.find(x => x.id === r.id);
+              return found ? { ...r, on: Boolean(found.on ?? found.enabled) } : r;
+            });
+          }
+          if (old.model && MODELS[old.model]) s.model = old.model;
+          if (typeof old.geminiKey === 'string') s.geminiKey = old.geminiKey;
+          if (typeof old.apiKey === 'string' && !s.geminiKey) s.geminiKey = old.apiKey;
+          return s;
+        }
+      }
+    } catch (_) {}
+    return DEFAULT_STATE();
+  }
+
+  let state = loadState();
+
+  function saveState() {
+    try {
+      const toStore = {
+        ...state,
+        messages: state.messages.slice(-52),
+        logs: state.logs.slice(-50),
+        undoStack: state.undoStack.slice(-16),
+        graphEdges: state.graphEdges.slice(-120)
+      };
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(toStore));
+    } catch (_) {}
+  }
+
+  function timeNow() {
+    return new Date().toLocaleTimeString(state.lang === 'th' ? 'th-TH' : 'en-US', { hour: '2-digit', minute: '2-digit' });
+  }
+
+  function snapshotForUndo(label = 'การแก้ไขล่าสุด') {
+    const snap = {
+      tasks: JSON.parse(JSON.stringify(state.tasks)),
+      memories: JSON.parse(JSON.stringify(state.memories)),
+      graphEdges: JSON.parse(JSON.stringify(state.graphEdges)),
+      rules: JSON.parse(JSON.stringify(state.rules)),
+      macros: JSON.parse(JSON.stringify(state.macros)),
+      pending: JSON.parse(JSON.stringify(state.pending)),
+      persona: JSON.parse(JSON.stringify(state.persona)),
+      archivedCount: state.archivedCount,
+      model: state.model,
+      lang: state.lang,
+      sound: state.sound
+    };
+    state.undoStack = [...state.undoStack.slice(-15), { label, time: timeNow(), snap }];
+  }
+
+  function restoreSnapshot(entry) {
+    const prev = entry.snap;
+    state.tasks = prev.tasks;
+    state.memories = prev.memories;
+    state.graphEdges = prev.graphEdges || [];
+    state.rules = prev.rules;
+    state.macros = prev.macros || DEFAULT_MACROS;
+    state.pending = prev.pending;
+    state.persona = prev.persona || DEFAULT_PERSONA();
+    state.archivedCount = prev.archivedCount;
+    state.model = prev.model;
+    state.lang = prev.lang;
+    state.sound = prev.sound;
+  }
+
+  function logEvent(text) {
+    state.logs.push({ t: timeNow(), text });
+    if (state.logs.length > 50) state.logs = state.logs.slice(-50);
+  }
+
+  // Subtle Web Audio cues
+  let audioCtx = null;
+  function beep(type = 'ping') {
+    if (!state.sound) return;
+    try {
+      if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+      if (audioCtx.state === 'suspended') audioCtx.resume();
+      const osc = audioCtx.createOscillator();
+      const gain = audioCtx.createGain();
+      const now = audioCtx.currentTime;
+      osc.type = 'sine';
+      if (type === 'send') {
+        osc.frequency.setValueAtTime(520, now);
+        osc.frequency.exponentialRampToValueAtTime(760, now + 0.08);
+        gain.gain.setValueAtTime(0.032, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.11);
+      } else if (type === 'done') {
+        osc.frequency.setValueAtTime(640, now);
+        osc.frequency.exponentialRampToValueAtTime(920, now + 0.12);
+        gain.gain.setValueAtTime(0.03, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.16);
+      } else if (type === 'confirm' || type === 'debate') {
+        osc.frequency.setValueAtTime(420, now);
+        osc.frequency.exponentialRampToValueAtTime(590, now + 0.14);
+        gain.gain.setValueAtTime(0.035, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.2);
+      } else {
+        osc.frequency.setValueAtTime(300, now);
+        osc.frequency.exponentialRampToValueAtTime(220, now + 0.14);
+        gain.gain.setValueAtTime(0.035, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.18);
+      }
+      osc.connect(gain);
+      gain.connect(audioCtx.destination);
+      osc.start(now);
+      osc.stop(now + 0.22);
+    } catch (_) {}
+  }
+
+  // Visual Core State
+  let coreMode = 'standby';
+  let coreTimer = null;
+  const MODE_COLORS = {
+    standby:   { hex: '#38bdf8', rgb: '56, 189, 248', th: 'พร้อมรับคำสั่ง', en: 'STANDBY', speed: 1.0 },
+    routing:   { hex: '#f59e0b', rgb: '245, 158, 11', th: 'กำลังวิเคราะห์', en: 'ROUTING', speed: 2.3 },
+    planning:  { hex: '#f59e0b', rgb: '245, 158, 11', th: 'กำลังวางแผนภารกิจ', en: 'PLANNING', speed: 2.6 },
+    debate:    { hex: '#f59e0b', rgb: '245, 158, 11', th: 'สภาเอเจนต์กำลังถก', en: 'COUNCIL DEBATE', speed: 2.9 },
+    executing: { hex: '#10b981', rgb: '16, 185, 129', th: 'กำลังดำเนินการ', en: 'EXECUTING', speed: 1.9 },
+    confirm:   { hex: '#a78bfa', rgb: '167, 139, 250', th: 'รอยืนยัน', en: 'AWAITING OK', speed: 1.35 },
+    done:      { hex: '#10b981', rgb: '16, 185, 129', th: 'เสร็จสิ้น', en: 'COMPLETED', speed: 1.15 },
+    error:     { hex: '#fb7185', rgb: '251, 113, 133', th: 'ยกเลิก / ผิดพลาด', en: 'INTERRUPTED', speed: 0.9 }
+  };
+
+  function setCoreMode(mode, revertMs = 0, customCaption = '') {
+    coreMode = mode;
+    const info = MODE_COLORS[mode] || MODE_COLORS.standby;
+    document.documentElement.style.setProperty('--accent', info.hex);
+    document.getElementById('stateLabel').textContent = info.en;
+    document.getElementById('coreCaption').textContent = customCaption || (state.lang === 'th' ? info.th : info.en);
+    if (coreTimer) clearTimeout(coreTimer);
+    if (revertMs > 0) {
+      coreTimer = setTimeout(() => {
+        const nextMode = state.pending.length ? 'confirm' : 'standby';
+        setCoreMode(nextMode, 0, state.pending.length
+          ? `รอยืนยัน ${state.pending.length} รายการ — พิมพ์ "ตกลง" หรือ "ยกเลิก"`
+          : 'EVOLVING • ZERO-BUTTON');
+      }, revertMs);
+    }
+  }
+
+  function updateHeaderMeta(routeTier = '') {
+    const badge = document.getElementById('routeBadge');
+    if (routeTier) badge.textContent = routeTier;
+    else if (ruleOn('r_modelroute')) badge.textContent = state.geminiKey ? 'AUTO • LIVE+FAST' : 'AUTO • LOCAL';
+    else badge.textContent = (MODELS[state.model] || MODELS['gemini-2.5-flash']).label;
+    document.getElementById('cmdInput').placeholder = state.lang === 'th' ? 'สั่งงาน Aegis...' : 'Command Aegis...';
+  }
+
+  const streamEl = document.getElementById('stream');
+  function renderStream() {
+    streamEl.innerHTML = '';
+    for (const m of state.messages) {
+      const wrap = document.createElement('div');
+      wrap.className = `msg ${m.role}${m.tone ? ' ' + m.tone : ''}`;
+      const bubble = document.createElement('div');
+      bubble.className = 'bubble';
+      bubble.textContent = m.text;
+      wrap.appendChild(bubble);
+      if (m.trace && m.trace.length) {
+        const tr = document.createElement('div');
+        tr.className = 'trace';
+        m.trace.forEach((item, idx) => {
+          if (idx > 0) {
+            const sep = document.createElement('span');
+            sep.className = 'trace-sep';
+            sep.textContent = '•';
+            tr.appendChild(sep);
+          }
+          const span = document.createElement('span');
+          if (idx === 0) span.className = 'trace-tag';
+          span.textContent = item;
+          tr.appendChild(span);
+        });
+        wrap.appendChild(tr);
+      }
+      streamEl.appendChild(wrap);
+    }
+    requestAnimationFrame(() => { streamEl.scrollTop = streamEl.scrollHeight; });
+  }
+
+  function pushMsg(role, text, trace = [], tone = '') {
+    state.messages.push({ role, text, trace, tone });
+    if (state.messages.length > 56) state.messages = state.messages.slice(-56);
+    renderStream();
+    saveState();
+  }
+
+  function showThinking() {
+    if (document.getElementById('thinkingMsg')) return;
+    const wrap = document.createElement('div');
+    wrap.className = 'msg aegis';
+    wrap.id = 'thinkingMsg';
+    const bubble = document.createElement('div');
+    bubble.className = 'bubble';
+    bubble.innerHTML = '<div class="dots"><span></span><span></span><span></span></div>';
+    wrap.appendChild(bubble);
+    streamEl.appendChild(wrap);
+    streamEl.scrollTop = streamEl.scrollHeight;
+  }
+
+  function hideThinking() {
+    const el = document.getElementById('thinkingMsg');
+    if (el) el.remove();
+  }
+
+  // Helpers
+  function ruleOn(id) {
+    const r = state.rules.find(x => x.id === id);
+    return r ? r.on : false;
+  }
+
+  function makeId(prefix) {
+    return `${prefix}_${Date.now().toString(36)}_${Math.random().toString(36).slice(2, 6)}`;
+  }
+
+  function normText(s) {
+    return (s || '').toLowerCase().replace(/[\s"'.,!?()\[\]]+/g, '').trim();
+  }
+
+  function isSimilar(a, b) {
+    const na = normText(a);
+    const nb = normText(b);
+    if (!na || !nb) return false;
+    if (na === nb) return true;
+    const shorter = na.length <= nb.length ? na : nb;
+    const longer = na.length > nb.length ? na : nb;
+    return shorter.length >= 6 && longer.includes(shorter);
+  }
+
+  function detectAgent(text) {
+    const low = text.toLowerCase();
+    let best = 'LexDesk';
+    let bestScore = 0;
+    for (const [name, meta] of Object.entries(AGENTS)) {
+      let score = 0;
+      for (const k of meta.keys) if (low.includes(k)) score += 1;
+      if (score > bestScore) { bestScore = score; best = name; }
+    }
+    return best;
+  }
+
+  function detectPriority(text) {
+    const low = text.toLowerCase();
+    return ['ด่วน', 'รีบ', 'วันนี้', 'ทันที', 'สำคัญมาก', 'urgent', 'asap', 'now', 'high', 'critical'].some(w => low.includes(w)) ? 'high' : 'normal';
+  }
+
+  // [v8 #2] Self-Evolving System Prompt helpers
+  function evolvePersona(event, detail = '') {
+    const p = state.persona;
+    if (event === 'accept') p.accepts += 1;
+    if (event === 'reject') p.rejects += 1;
+    if (event === 'agent' && p.agentHits[detail] !== undefined) p.agentHits[detail] += 1;
+    if (event === 'short') {
+      p.verbosity = 'short';
+      p.evolutionNotes.unshift(`[${timeNow()}] ปรับสไตล์เป็นตอบสั้นกระชับ`);
+    }
+    if (event === 'detailed') {
+      p.verbosity = 'detailed';
+      p.evolutionNotes.unshift(`[${timeNow()}] ปรับสไตล์เป็นอธิบายละเอียดขึ้น`);
+    }
+    if (p.rejects >= 2 && p.rejects > p.accepts && !p.traits.includes('รอบคอบก่อนถามยืนยัน')) {
+      p.traits.push('รอบคอบก่อนถามยืนยัน');
+      p.evolutionNotes.unshift(`[${timeNow()}] เรียนรู้ให้รอบคอบและแนบผลจำลองก่อนถามยืนยัน`);
+    }
+    p.evolutionNotes = p.evolutionNotes.slice(0, 12);
+  }
+
+  function topAgentName() {
+    const entries = Object.entries(state.persona.agentHits || {});
+    entries.sort((a, b) => b[1] - a[1]);
+    return entries[0] && entries[0][1] > 0 ? entries[0][0] : 'LexDesk';
+  }
+
+  // [v8 #3] Knowledge Graph Memory helpers
+  function extractEntities(text) {
+    const low = (text || '').toLowerCase();
+    return KNOWN_ENTITIES.filter(e => low.includes(e.toLowerCase()));
+  }
+
+  function addGraphLink(from, to, rel = 'related') {
+    const f = from.trim(), t = to.trim();
+    if (!f || !t || f.toLowerCase() === t.toLowerCase()) return false;
+    const exists = state.graphEdges.some(e => e.from.toLowerCase() === f.toLowerCase() && e.to.toLowerCase() === t.toLowerCase());
+    if (exists) return false;
+    state.graphEdges.push({ id: makeId('e'), from: f, to: t, rel });
+    return true;
+  }
+
+  function autoLinkText(text, sourceLabel = 'Memory') {
+    const ents = extractEntities(text);
+    for (let i = 0; i < ents.length; i++) {
+      addGraphLink(sourceLabel, ents[i], 'mentions');
+      for (let j = i + 1; j < ents.length; j++) {
+        addGraphLink(ents[i], ents[j], 'co-occurs');
+      }
+    }
+  }
+
+  function queryGraphContext(topic) {
+    const low = (topic || '').toLowerCase();
+    const edges = state.graphEdges.filter(e => e.from.toLowerCase().includes(low) || e.to.toLowerCase().includes(low));
+    const mems = state.memories.filter(m => m.text.toLowerCase().includes(low));
+    const tasks = state.tasks.filter(t => !t.done && t.title.toLowerCase().includes(low));
+    return { edges, mems, tasks };
+  }
+
+  // [v8 #4] Autonomous Dry-Run Sandbox builder
+  function buildDryRunReport(actionType, payload = {}) {
+    const openCount = state.tasks.filter(t => !t.done).length;
+    const doneCount = state.tasks.filter(t => t.done).length;
+    if (actionType === 'reset_all') {
+      return `Dry-Run จำลองผลกระทบ:\n• งานที่จะหาย: ${openCount + doneCount} รายการ\n• ความจำที่จะหาย: ${state.memories.length} ข้อ\n• ความเชื่อมโยงกราฟที่จะหาย: ${state.graphEdges.length} เส้น\n• คงไว้: Gemini API Key (ถ้ามี) และจุดย้อนกลับไม่ถูกลบ`;
+    }
+    if (actionType === 'clear_all_tasks') {
+      return `Dry-Run จำลองผลกระทบ:\n• งานที่จะถูกลบ: ${openCount + doneCount} รายการ (งานค้าง ${openCount}, เสร็จ ${doneCount})\n• งานคงเหลือหลังทำ: 0 รายการ\n• ความจำและมาโคร: ไม่ได้รับผลกระทบ`;
+    }
+    if (actionType === 'goal_plan') {
+      const steps = payload.steps || [];
+      const highCount = steps.filter(s => s.priority === 'high').length;
+      const conflictCount = steps.filter(s => state.tasks.some(t => !t.done && isSimilar(t.title, s.title))).length;
+      return `Dry-Run จำลองผลกระทบ:\n• จะเพิ่มงานใหม่: ${steps.length} รายการ (ด่วน ${highCount})\n• งานค้างรวมหลังยืนยัน: ${openCount} → ${openCount + steps.length}\n• โอกาสชนกับงานเดิม: ${conflictCount} รายการ`;
+    }
+    if (actionType === 'hygiene') {
+      const preview = runAutoHygiene(false);
+      return `Dry-Run จำลองผลกระทบ:\n• งานซ้ำที่จะถูกตัด: ${preview.dupTasks} รายการ\n• ความจำซ้ำที่จะยุบรวม: ${preview.dupMems} รายการ\n• งานด่วนค้างเกิน 24ชม.: ${preview.agingUrgent.length} รายการ`;
+    }
+    return `Dry-Run: ไม่พบผลกระทบข้างเคียงกับข้อมูลส่วนอื่น`;
+  }
+
+  // [v8 #1] Multi-Agent Debate Mode
+  function runLocalDebate(topic) {
+    const concise = state.persona.verbosity === 'short';
+    const core = `CoreOps: ดูความเป็นไปได้ทางเทคนิค โฟกัสทำต้นแบบเล็กที่เทสต์ได้เร็ว ลดความซับซ้อน`;
+    const vox  = `VoxLab: เน้นผลลัพธ์ที่คนเห็นและจับต้องได้ไว เพื่อใช้ต่อยอดคอนเทนต์หรือผู้ใช้จริง`;
+    const cad  = `CadForge: ตรวจข้อจำกัดโครงสร้างและขอบเขตก่อนลงมือ กันแก้งานซ้ำกลางทาง`;
+    const lex  = `LexDesk: จัดลำดับความคุ้มค่าต่อเวลา ทำสิ่งที่มีแรงส่งสูงสุดก่อนแล้วค่อยขยาย`;
+    const verdict = `ข้อสรุปจากสภา: สำหรับ "${topic}" แนะนำเริ่มจากขอบเขตเล็กสุดที่วัดผลได้ในรอบเดียว ทดสอบยืนยันแล้วค่อยต่อยอดเฟสถัดไปครับ`;
+    if (concise) {
+      return `มติสภา 4 เอเจนต์:\n${verdict}`;
+    }
+    return `สภาเอเจนต์ถกเรื่อง "${topic}":\n• ${core}\n• ${vox}\n• ${cad}\n• ${lex}\n\n${verdict}`;
+  }
+
+  function getAgingUrgentTasks() {
+    const dayMs = 24 * 60 * 60 * 1000;
+    const now = Date.now();
+    return state.tasks.filter(t => !t.done && t.priority === 'high' && t.createdAt && (now - t.createdAt) >= dayMs);
+  }
+
+  function summarizeOpenTasks() {
+    const open = state.tasks.filter(t => !t.done);
+    if (!open.length) return state.lang === 'th' ? 'ตอนนี้ไม่มีงานค้างครับ' : 'No open tasks right now.';
+    return open.map((t, i) => {
+      const p = t.priority === 'high' ? ' [ด่วน]' : '';
+      const aged = t.createdAt && (Date.now() - t.createdAt) >= 86400000 ? ' [ค้างเกิน 24ชม.]' : '';
+      return `${i + 1}. ${t.title}${p}${aged} — ${t.agent}`;
+    }).join('\n');
+  }
+
+  function runAutoHygiene(mutate = true) {
+    const dupTaskIds = [];
+    const seenTasks = [];
+    for (const t of state.tasks) {
+      if (t.done) continue;
+      if (seenTasks.some(prev => isSimilar(prev.title, t.title))) dupTaskIds.push(t.id);
+      else seenTasks.push(t);
+    }
+    const dupMemIds = [];
+    const seenMems = [];
+    for (const m of state.memories) {
+      if (seenMems.some(prev => isSimilar(prev.text, m.text))) dupMemIds.push(m.id);
+      else seenMems.push(m);
+    }
+    if (mutate && (dupTaskIds.length || dupMemIds.length)) {
+      snapshotForUndo('ยุบรวมงานและความจำซ้ำ');
+      if (dupTaskIds.length) state.tasks = state.tasks.filter(t => !dupTaskIds.includes(t.id));
+      if (dupMemIds.length) state.memories = state.memories.filter(m => !dupMemIds.includes(m.id));
+      logEvent(`Auto-Hygiene: ตัดงานซ้ำ ${dupTaskIds.length} ความจำซ้ำ ${dupMemIds.length}`);
+    }
+    return { dupTasks: dupTaskIds.length, dupMems: dupMemIds.length, agingUrgent: getAgingUrgentTasks() };
+  }
+
+  function chooseExecutionTier(text) {
+    const isComplex = text.length > 65 || /(วางแผน|วิเคราะห์|เปรียบเทียบ|เขียนโค้ด|python|solidworks|fusion|ออกแบบ|แก้บั๊ก|อธิบาย|แคมเปญ|ดีเบต|debate|goal:|plan)/i.test(text);
+    if (!ruleOn('r_modelroute')) return state.geminiKey ? { tier: 'LIVE LLM', useApi: true } : { tier: 'LOCAL', useApi: false };
+    if (isComplex && state.geminiKey) return { tier: 'GEMINI LIVE', useApi: true };
+    return { tier: 'LOCAL FAST', useApi: false };
+  }
+
+  async function callGemini(userText, agent, extraSys = '', maxTokens = 500) {
+    const openTasks = state.tasks.filter(t => !t.done).slice(0, 12).map((t, i) => `${i + 1}. [${t.agent}/${t.priority}] ${t.title}`).join('\n') || 'none';
+    const mems = state.memories.slice(0, 20).map(m => `- ${m.text}`).join('\n') || 'none';
+    const edges = state.graphEdges.slice(-15).map(e => `${e.from} --(${e.rel})--> ${e.to}`).join('\n') || 'none';
+    const p = state.persona;
+    const styleDirective = p.verbosity === 'short' ? 'Be ultra-concise (2-3 sentences max).' : (p.verbosity === 'detailed' ? 'Be thorough and structured.' : 'Be crisp and balanced.');
+
+    const sys = [
+      `You are AEGIS OS, an autonomous zero-button J.A.R.V.I.S.-style personal software AI.`,
+      `Reply in ${state.lang === 'th' ? 'Thai' : 'English'}. ${styleDirective}`,
+      `Evolved persona traits: ${p.traits.join(', ')}. Accept/Reject ratio: ${p.accepts}/${p.rejects}.`,
+      `Routed agent zone: ${agent} (${AGENTS[agent]?.desc || ''}).`,
+      `Pure software focus only (no hardware/IoT, no sync bridge proposals).`,
+      extraSys,
+      `Memory:\n${mems}`,
+      `Knowledge Graph:\n${edges}`,
+      `Open tasks:\n${openTasks}`
+    ].filter(Boolean).join('\n\n');
+
+    const recent = state.messages.slice(-8).map(m => ({ role: m.role === 'user' ? 'user' : 'model', parts: [{ text: m.text }] }));
+    recent.push({ role: 'user', parts: [{ text: userText }] });
+
+    const res = await fetch(
+      `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${encodeURIComponent(state.geminiKey)}`,
+      {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          systemInstruction: { parts: [{ text: sys }] },
+          contents: recent,
+          generationConfig: { temperature: 0.5, maxOutputTokens: maxTokens }
+        })
+      }
+    );
+    if (!res.ok) throw new Error(`HTTP ${res.status}`);
+    const data = await res.json();
+    return data?.candidates?.[0]?.content?.parts?.[0]?.text?.trim() || '';
+  }
+
+  function buildGoalPlan(goalText) {
+    const cleanGoal = goalText.replace(/^(goal:|เป้าหมาย:|เตรียมแผน|เตรียม|วางแผน|ทำให้ครบ)/i, '').trim() || goalText;
+    const low = cleanGoal.toLowerCase();
+    let steps = [];
+    if (/(dxn|คอนเทนต์|แคมเปญ|โพสต์|การตลาด|ขาย|เห็ด)/i.test(low)) {
+      steps = [
+        { title: `กำหนดกลุ่มเป้าหมายและแกนเรื่อง: ${cleanGoal}`, agent: 'LexDesk', priority: 'high' },
+        { title: `ร่างคอนเทนต์/โพสต์หลัก: ${cleanGoal}`, agent: 'VoxLab', priority: 'high' },
+        { title: `ตรวจคำโฆษณาและสรุปเวอร์ชันพร้อมโพสต์: ${cleanGoal}`, agent: 'LexDesk', priority: 'normal' }
+      ];
+    } else if (/(python|โค้ด|สคริปต์|api|ระบบ|โปรแกรม|pytest|app)/i.test(low)) {
+      steps = [
+        { title: `ออกแบบโครงสร้างและเงื่อนไขเทคนิค: ${cleanGoal}`, agent: 'CoreOps', priority: 'high' },
+        { title: `พัฒนาโมดูลหลักและจัดการ error: ${cleanGoal}`, agent: 'CoreOps', priority: 'high' },
+        { title: `เขียนและรันเทสต์ pytest ยืนยันผล: ${cleanGoal}`, agent: 'CoreOps', priority: 'normal' }
+      ];
+    } else if (/(solidworks|fusion|cad|3d|แบบ|กลไก|ชิ้นส่วน)/i.test(low)) {
+      steps = [
+        { title: `สรุปพารามิเตอร์และขนาดอ้างอิง: ${cleanGoal}`, agent: 'CadForge', priority: 'high' },
+        { title: `วางโครงสคริปต์/โมเดล 3D หลัก: ${cleanGoal}`, agent: 'CadForge', priority: 'high' },
+        { title: `ตรวจความคลาดเคลื่อนก่อน export ไฟล์: ${cleanGoal}`, agent: 'CadForge', priority: 'normal' }
+      ];
+    } else {
+      steps = [
+        { title: `แยกขอบเขตและเกณฑ์สำเร็จ: ${cleanGoal}`, agent: 'LexDesk', priority: 'high' },
+        { title: `ลงมือทำส่วนหลัก: ${cleanGoal}`, agent: detectAgent(cleanGoal), priority: 'normal' },
+        { title: `ทบทวนผลลัพธ์และปิดงาน: ${cleanGoal}`, agent: 'LexDesk', priority: 'normal' }
+      ];
+    }
+    const open = state.tasks.filter(t => !t.done);
+    const filtered = steps.filter(s => !open.some(o => isSimilar(o.title, s.title)));
+    const dropped = steps.length - filtered.length;
+    const critique = dropped > 0
+      ? `Self-Critique: ตัดขั้นตอนซ้ำกับงานเดิมออก ${dropped} ข้อแล้ว`
+      : `Self-Critique: ไม่พบงานซ้ำ จัดลำดับ High → Normal ครบ ${filtered.length} ขั้นตอน`;
+    return { cleanGoal, steps: filtered.length ? filtered : steps, critique };
+  }
+
+  function executePending(item) {
+    if (item.type === 'goal_plan') {
+      item.steps.slice().reverse().forEach(s => {
+        state.tasks.unshift({ id: makeId('t'), title: s.title, agent: s.agent, priority: s.priority, done: false, createdAt: Date.now() });
+        autoLinkText(s.title, s.agent);
+      });
+      logEvent(`ยืนยันแผนภารกิจ: ${item.title} (${item.steps.length} ขั้นตอน)`);
+      return `ส่งภารกิจ "${item.title}" จำนวน ${item.steps.length} ขั้นตอนเข้าคิวเรียบร้อยครับ`;
+    }
+    if (item.type === 'dxn_draft') {
+      state.tasks.unshift({ id: makeId('t'), title: item.title, agent: item.agent || 'VoxLab', priority: 'normal', done: false, note: item.payload, createdAt: Date.now() });
+      autoLinkText(item.title, 'VoxLab');
+      logEvent(`อนุมัติร่างเข้าคิวงาน: ${item.title}`);
+      return `อนุมัติเรียบร้อย ส่ง "${item.title}" เข้าคิวงาน ${item.agent} แล้วครับ`;
+    }
+    if (item.type === 'reset_all') {
+      const keepKey = state.geminiKey;
+      state = DEFAULT_STATE();
+      state.geminiKey = keepKey;
+      logEvent('รีเซ็ตระบบตามคำยืนยัน');
+      return 'รีเซ็ตข้อมูลทั้งหมดกลับค่าเริ่มต้นเรียบร้อยครับ (คง API Key ไว้เหมือนเดิม)';
+    }
+    if (item.type === 'clear_all_tasks') {
+      const count = state.tasks.length;
+      state.tasks = [];
+      logEvent(`ล้างงานทั้งหมด ${count} รายการ`);
+      return `ล้างงานทั้งหมด ${count} รายการเรียบร้อยครับ`;
+    }
+    return `ดำเนินการ "${item.title}" เรียบร้อยครับ`;
+  }
+
+  function splitCompound(text) {
+    if (/^(ตั้งมาโคร|สร้างมาโคร|add macro|set macro|เชื่อม)/i.test(text.trim())) return [text.trim()];
+    const parts = text.split(/\s*(?:แล้วก็|แล้วค่อย|แล้ว|จากนั้น|and then|then)\s*/i).map(s => s.trim()).filter(Boolean);
+    return parts.length > 1 ? parts.slice(0, 5) : [text.trim()];
+  }
+
+  // [v8 #5] Anticipatory Next-Move helper
+  function withNextMove(text, command, question) {
+    state.nextMove = { command, question };
+    return `${text}\n\n${question}`;
+  }
+
+  async function executeSingle(rawText, isChained = false) {
+    const text = rawText.trim();
+    const low = text.toLowerCase();
+
+    // 1. Confirmation Replies (Guardrail pending FIRST, then Anticipatory Next-Move!)
+    const isYes = /^(ตกลง|ยืนยัน|อนุมัติ|โอเค|ได้เลย|เอาเลย|ok|okay|yes|confirm|approve|do it)$/i.test(text);
+    const isNo  = /^(ยกเลิก|ไม่|ไม่ต้อง|ปฏิเสธ|no|cancel|reject|skip)$/i.test(text);
+    if (state.pending.length > 0 && (isYes || isNo)) {
+      snapshotForUndo(isYes ? `ยืนยัน ${state.pending[0].title}` : `ยกเลิก ${state.pending[0].title}`);
+      const item = state.pending.shift();
+      evolvePersona(isYes ? 'accept' : 'reject');
+      if (isYes) {
+        return { text: executePending(item), trace: ['GUARDRAIL', 'EXECUTED'], tone: 'done', mode: 'done' };
+      }
+      logEvent(`ยกเลิกรายการ: ${item.title}`);
+      return { text: `ยกเลิก "${item.title}" แล้วครับ`, trace: ['GUARDRAIL', 'CANCELLED'], tone: '', mode: 'error' };
+    }
+    if (state.nextMove && (isYes || isNo) && !isChained) {
+      const mv = state.nextMove;
+      state.nextMove = null;
+      if (isYes) {
+        const res = await executeSingle(mv.command, true);
+        res.trace = ['NEXT-MOVE', ...(res.trace || [])];
+        return res;
+      }
+      return { text: 'รับทราบครับ ข้ามขั้นตอนถัดไปให้แล้ว', trace: ['NEXT-MOVE', 'SKIPPED'], tone: '', mode: 'standby' };
+    }
+
+    // Clear stale nextMove when user issues a fresh command
+    if (!isChained) state.nextMove = null;
+
+    // 2. [v8 #2] Self-Evolving Persona Commands
+    if (/(ตอบสั้นกว่านี้|สั้นลง|กระชับขึ้น|shorter|be concise)/i.test(text)) {
+      evolvePersona('short');
+      return { text: 'ปรับสไตล์เป็นตอบสั้นกระชับแล้วครับ', trace: ['EVOLVE', 'CONCISE'], tone: 'done', mode: 'done' };
+    }
+    if (/(ตอบละเอียดขึ้น|ละเอียดกว่านี้|more detail|be detailed)/i.test(text)) {
+      evolvePersona('detailed');
+      return { text: 'ปรับสไตล์เป็นอธิบายละเอียดขึ้นเรียบร้อยครับ', trace: ['EVOLVE', 'DETAILED'], tone: 'done', mode: 'done' };
+    }
+    if (/(ดูโปรไฟล์นิสัย|ดูวิวัฒนาการ|นิสัยระบบ|show persona|evolution)/i.test(text)) {
+      const p = state.persona;
+      const notes = p.evolutionNotes.length ? '\n' + p.evolutionNotes.slice(0, 5).map(n => `• ${n}`).join('\n') : '\n• ยังอยู่ระหว่างเรียนรู้จากการใช้งานจริง';
+      return {
+        text: `โปรไฟล์การปรับตัวของ AEGIS:\n• ระดับคำตอบ: ${p.verbosity}\n• อัตราอนุมัติ (ตกลง/ยกเลิก): ${p.accepts}/${p.rejects}\n• โซนที่คุณใช้บ่อยสุด: ${topAgentName()}\n• บุคลิกที่เรียนรู้: ${p.traits.join(', ')}${notes}`,
+        trace: ['SELF-EVOLVE', p.verbosity.toUpperCase()],
+        tone: '',
+        mode: 'standby'
+      };
+    }
+
+    // 3. [v8 #1] Multi-Agent Debate Mode
+    const debateMatch = text.match(/^(?:ดีเบต|สภา|ถกกัน|debate|council|ตัดสินใจ)\s*[:\-]?\s*(.+)$/i);
+    if (debateMatch) {
+      const topic = debateMatch[1].trim();
+      setCoreMode('debate', 0, 'สภา 4 เอเจนต์กำลังถกประเด็น...');
+      let debateOut = '';
+      const route = chooseExecutionTier(topic);
+      if (route.useApi) {
+        try {
+          debateOut = await callGemini(
+            `Run a concise 4-agent internal debate (CoreOps, VoxLab, CadForge, LexDesk) on: "${topic}". One short bullet per agent, then 1 decisive recommendation.`,
+            'LexDesk',
+            'Use multi-agent debate mode and synthesize one clear recommendation.'
+          );
+        } catch (_) {}
+      }
+      if (!debateOut) debateOut = runLocalDebate(topic);
+      logEvent(`รันสภาเอเจนต์: ${topic.slice(0, 26)}`);
+      const msg = withNextMove(debateOut, `เตรียมแผน ${topic}`, `จะให้แตกข้อสรุป "${topic.slice(0, 24)}" เป็นแผนภารกิจเข้าคิวเลยไหมครับ?`);
+      return { text: msg, trace: ['DEBATE', '4 AGENTS → SYNTHESIS'], tone: 'debate', mode: 'debate' };
+    }
+
+    // 4. [v8 #3] Knowledge Graph Memory Commands
+    const linkMatch = text.match(/^(?:เชื่อม|ผูก)\s+(.+?)\s*(?:->|→|กับ)\s*(.+)$/i);
+    if (linkMatch) {
+      const a = linkMatch[1].trim(), b = linkMatch[2].trim();
+      snapshotForUndo(`เชื่อมกราฟ ${a} → ${b}`);
+      const added = addGraphLink(a, b, 'linked');
+      logEvent(`เชื่อมกราฟความจำ: ${a} → ${b}`);
+      return {
+        text: added ? `เชื่อมโยง "${a}" → "${b}" ในกราฟความจำแล้วครับ` : `มีความเชื่อมโยง "${a}" → "${b}" อยู่แล้วครับ`,
+        trace: ['GRAPH MEMORY', added ? 'LINKED' : 'EXISTS'],
+        tone: 'done',
+        mode: 'done'
+      };
+    }
+    if (/(ดูกราฟความจำ|กราฟความจำ|show graph|knowledge graph)/i.test(text)) {
+      if (!state.graphEdges.length) return { text: 'ยังไม่มีความเชื่อมโยงในกราฟความจำครับ ลองสั่ง "เชื่อม DXN -> การตลาด"', trace: ['GRAPH', 'EMPTY'], tone: '', mode: 'standby' };
+      const lines = state.graphEdges.slice(-14).map(e => `• ${e.from} —[${e.rel}]→ ${e.to}`).join('\n');
+      return { text: `กราฟความจำล่าสุด (${state.graphEdges.length} เส้น):\n${lines}`, trace: ['GRAPH MEMORY', `${state.graphEdges.length} EDGES`], tone: '', mode: 'standby' };
+    }
+    const graphQuery = text.match(/^(?:กราฟ|ค้นความจำ|เชื่อมโยง|query graph|find memory)\s+(.+)$/i);
+    if (graphQuery) {
+      const topic = graphQuery[1].trim();
+      const q = queryGraphContext(topic);
+      const parts = [];
+      if (q.edges.length) parts.push('เส้นเชื่อม:\n' + q.edges.map(e => `• ${e.from} → ${e.to}`).join('\n'));
+      if (q.mems.length) parts.push('ความจำที่เกี่ยวข้อง:\n' + q.mems.map(m => `• ${m.text}`).join('\n'));
+      if (q.tasks.length) parts.push('งานค้างที่ผูกอยู่:\n' + q.tasks.map(t => `• ${t.title} (${t.agent})`).join('\n'));
+      return {
+        text: parts.length ? `บริบทที่เชื่อมกับ "${topic}":\n\n${parts.join('\n\n')}` : `ยังไม่พบข้อมูลเชื่อมกับ "${topic}" ในกราฟครับ`,
+        trace: ['GRAPH QUERY', `${q.edges.length + q.mems.length + q.tasks.length} HITS`],
+        tone: '',
+        mode: 'standby'
+      };
+    }
+
+    // 5. [v8 #4] Explicit Dry-Run Sandbox command
+    const dryMatch = text.match(/^(?:จำลอง|dry run)\s*(.*)$/i);
+    if (dryMatch) {
+      const target = (dryMatch[1] || '').toLowerCase();
+      if (/(รีเซ็ต|reset)/.test(target)) return { text: buildDryRunReport('reset_all'), trace: ['DRY-RUN', 'SIMULATION'], tone: '', mode: 'standby' };
+      if (/(ลบงานทั้งหมด|ล้างงาน|clear)/.test(target)) return { text: buildDryRunReport('clear_all_tasks'), trace: ['DRY-RUN', 'SIMULATION'], tone: '', mode: 'standby' };
+      if (/(ความจำ|ซ้ำ|hygiene)/.test(target)) return { text: buildDryRunReport('hygiene'), trace: ['DRY-RUN', 'SIMULATION'], tone: '', mode: 'standby' };
+      return { text: buildDryRunReport('hygiene') + '\n\nลองสั่งเช่น "จำลอง ล้างงานทั้งหมด" หรือ "จำลอง รีเซ็ตระบบ"', trace: ['DRY-RUN', 'PREVIEW'], tone: '', mode: 'standby' };
+    }
+
+    // 6. Time-Travel Undo
+    if (/(ดูจุดย้อนกลับ|จุดย้อนกลับ|undo history|list undo|snapshots)/i.test(text)) {
+      if (!state.undoStack.length) return { text: 'ยังไม่มีจุดย้อนกลับครับ', trace: ['UNDO', 'EMPTY'], tone: '', mode: 'standby' };
+      const list = state.undoStack.slice().reverse().map((u, i) => `${i + 1}. [${u.time}] ${u.label}`).join('\n');
+      return { text: `จุดย้อนกลับล่าสุด:\n${list}\n\nสั่งได้เช่น "ย้อนกลับ" หรือ "ย้อนกลับก่อนลบงาน"`, trace: ['TIME-TRAVEL', `${state.undoStack.length} POINTS`], tone: '', mode: 'standby' };
+    }
+    const undoCtx = text.match(/^(?:ย้อนกลับก่อน|ย้อนไปก่อน|คืนค่าก่อน|undo before|revert before)\s*(.+)$/i);
+    if (undoCtx) {
+      const kw = undoCtx[1].trim().toLowerCase();
+      let idx = -1;
+      for (let i = state.undoStack.length - 1; i >= 0; i--) {
+        if (state.undoStack[i].label.toLowerCase().includes(kw)) { idx = i; break; }
+      }
+      if (idx >= 0) {
+        const chosen = state.undoStack[idx];
+        state.undoStack = state.undoStack.slice(0, idx);
+        restoreSnapshot(chosen);
+        logEvent(`ย้อนกลับตามบริบท: ${chosen.label}`);
+        return { text: `ย้อนกลับไปก่อน "${chosen.label}" (${chosen.time}) เรียบร้อยครับ`, trace: ['TIME-TRAVEL', 'RESTORED'], tone: 'done', mode: 'done' };
+      }
+      return { text: `ไม่พบจุดย้อนกลับที่เกี่ยวกับ "${undoCtx[1].trim()}" ครับ`, trace: ['TIME-TRAVEL', 'NOT FOUND'], tone: '', mode: 'error' };
+    }
+    if (/^(undo|ย้อนกลับ|เอาคืน|กู้คืน|revert)$/i.test(text)) {
+      if (!state.undoStack.length) return { text: 'ยังไม่มีสถานะก่อนหน้าให้ย้อนกลับครับ', trace: ['SYSTEM', 'UNDO'], tone: '', mode: 'standby' };
+      const chosen = state.undoStack.pop();
+      restoreSnapshot(chosen);
+      logEvent(`ย้อนกลับ: ${chosen.label}`);
+      return { text: `ย้อนกลับก่อน "${chosen.label}" เรียบร้อยครับ`, trace: ['TIME-TRAVEL', 'ROLLBACK'], tone: 'done', mode: 'done' };
+    }
+
+    // 7. Macros
+    if (/(ดูมาโคร|แสดงมาโคร|รายการมาโคร|show macros|list macros|macros)/i.test(text)) {
+      const list = state.macros.map((m, i) => `${i + 1}. "${m.name}" → ${m.steps.join(' แล้ว ')}`).join('\n');
+      return { text: `มาโครที่ใช้ได้ทันที:\n${list}\n\nสร้างเพิ่มได้เช่น: "ตั้งมาโคร โฟกัส = สรุปงานวันนี้ แล้ว ดูกฎ"`, trace: ['MACRO', `${state.macros.length} SAVED`], tone: '', mode: 'standby' };
+    }
+    const macroAdd = text.match(/^(?:ตั้งมาโคร|สร้างมาโคร|add macro|set macro)\s+([^=:]+?)\s*[=:]\s*(.+)$/i);
+    if (macroAdd) {
+      const name = macroAdd[1].trim();
+      const steps = macroAdd[2].split(/\s*(?:แล้วก็|แล้วค่อย|แล้ว|จากนั้น|then)\s*/i).map(s => s.trim()).filter(Boolean);
+      if (!name || !steps.length) return { text: 'รูปแบบไม่ครบครับ ลองสั่งเช่น "ตั้งมาโคร โฟกัส = สรุปงานวันนี้ แล้ว ดูกฎ"', trace: ['MACRO', 'SYNTAX'], tone: '', mode: 'error' };
+      snapshotForUndo(`ตั้งมาโคร ${name}`);
+      state.macros = state.macros.filter(m => m.name.toLowerCase() !== name.toLowerCase());
+      state.macros.push({ name, steps });
+      logEvent(`สร้างมาโคร: ${name}`);
+      return { text: `บันทึกมาโคร "${name}" (${steps.length} ขั้นตอน) เรียบร้อยครับ`, trace: ['MACRO', 'SAVED'], tone: 'done', mode: 'done' };
+    }
+    const macroDel = text.match(/^(?:ลบมาโคร|delete macro|remove macro)\s+(.+)$/i);
+    if (macroDel) {
+      const target = macroDel[1].trim().toLowerCase();
+      if (!state.macros.some(m => m.name.toLowerCase() === target)) return { text: `ไม่พบมาโครชื่อ "${macroDel[1].trim()}" ครับ`, trace: ['MACRO', 'NOT FOUND'], tone: '', mode: 'error' };
+      snapshotForUndo(`ลบมาโคร ${macroDel[1].trim()}`);
+      state.macros = state.macros.filter(m => m.name.toLowerCase() !== target);
+      return { text: `ลบมาโคร "${macroDel[1].trim()}" เรียบร้อยครับ`, trace: ['MACRO', 'DELETED'], tone: 'done', mode: 'done' };
+    }
+    if (!isChained) {
+      const matchedMacro = state.macros.find(m => m.name.toLowerCase() === low);
+      if (matchedMacro) {
+        const outputs = [];
+        for (const step of matchedMacro.steps) {
+          const r = await executeSingle(step, true);
+          outputs.push(`▸ ${step}\n${r.text}`);
+        }
+        logEvent(`รันมาโคร: ${matchedMacro.name}`);
+        return { text: outputs.join('\n\n'), trace: ['MACRO', matchedMacro.name.toUpperCase()], tone: 'done', mode: 'done' };
+      }
+    }
+
+    // 8. Auto-Hygiene
+    if (/(ดูแลความจำ|ยุบรวมความจำ|ตรวจงานซ้ำ|hygiene|cleanup)/i.test(text)) {
+      const res = runAutoHygiene(true);
+      return {
+        text: `Auto-Hygiene เสร็จสิ้น:\n• ตัดงานซ้ำ: ${res.dupTasks} รายการ\n• ยุบความจำซ้ำ: ${res.dupMems} รายการ${res.agingUrgent.length ? `\n• งานด่วนค้างเกิน 24ชม.: ${res.agingUrgent.length} รายการ` : ''}`,
+        trace: ['HYGIENE', (res.dupTasks || res.dupMems) ? 'CLEANED' : 'CLEAN'],
+        tone: 'done',
+        mode: 'done'
+      };
+    }
+
+    // 9. System / Audio / Locale / API Key / Backup
+    if (/^(ล้างหน้าจอ|เคลียร์แชท|clear|cls)$/.test(low)) {
+      state.messages = [];
+      return { text: 'เคลียร์หน้าจอให้สะอาดแล้วครับ ข้อมูลทั้งหมดยังอยู่ครบ', trace: ['SYSTEM', 'CLEAN'], tone: '', mode: 'standby' };
+    }
+    if (/(เปิดเสียง|sound on|enable sound)/i.test(text)) { state.sound = true; return { text: 'เปิดเสียงตอบสนองระบบแล้วครับ', trace: ['SYSTEM', 'AUDIO ON'], tone: 'done', mode: 'done' }; }
+    if (/(ปิดเสียง|sound off|mute)/i.test(text)) { state.sound = false; return { text: 'ปิดเสียงตอบสนองระบบแล้วครับ', trace: ['SYSTEM', 'MUTED'], tone: '', mode: 'standby' }; }
+    if (/(เปลี่ยนเป็นภาษาอังกฤษ|switch to english|english mode)/i.test(text)) { state.lang = 'en'; return { text: 'Switched to English mode.', trace: ['SYSTEM', 'LOCALE EN'], tone: 'done', mode: 'done' }; }
+    if (/(เปลี่ยนเป็นภาษาไทย|switch to thai|thai mode)/i.test(text)) { state.lang = 'th'; return { text: 'สลับเป็นโหมดภาษาไทยแล้วครับ', trace: ['SYSTEM', 'LOCALE TH'], tone: 'done', mode: 'done' }; }
+
+    const keyMatch = text.match(/(?:ตั้งคีย์|set key|api key|คีย์)\s*[:=]?\s*(AIza[0-9A-Za-z_\-]{20,})/i);
+    if (keyMatch) {
+      state.geminiKey = keyMatch[1].trim();
+      state.model = 'gemini-2.5-flash';
+      return { text: 'บันทึก Gemini API Key ไว้ในเครื่องแล้วครับ ระบบจะสลับใช้ LIVE LLM อัตโนมัติเฉพาะงานซับซ้อนและ fallback กลับ Local เมื่อจำเป็น', trace: ['CONFIG', 'LIVE+FAST'], tone: 'done', mode: 'done' };
+    }
+    if (/(ลบคีย์|clear key|remove key)/i.test(text)) { state.geminiKey = ''; return { text: 'ลบ API Key ออกจากเครื่องแล้วครับ', trace: ['CONFIG', 'KEY REMOVED'], tone: '', mode: 'standby' }; }
+    if (/(เปลี่ยนโมเดล|สลับโมเดล|ใช้โมเดล|switch model|use model)/i.test(text)) {
+      let chosen = null;
+      for (const [id, info] of Object.entries(MODELS)) if (info.aliases.some(a => low.includes(a))) { chosen = id; break; }
+      if (chosen) {
+        snapshotForUndo(`เปลี่ยนโมเดลเป็น ${MODELS[chosen].label}`);
+        state.model = chosen;
+        return { text: `ตั้งโปรไฟล์โมเดลหลักเป็น ${MODELS[chosen].label} แล้วครับ`, trace: ['MODEL', MODELS[chosen].label], tone: 'done', mode: 'done' };
+      }
+      return { text: 'เลือกได้ระหว่าง: Gemini 2.5, NVIDIA NIM, OpenRouter, หรือ DeepSeek R1 ครับ', trace: ['MODEL', 'SELECT'], tone: '', mode: 'standby' };
+    }
+    if (/(สำรองข้อมูล|export|backup)/i.test(text)) {
+      const blob = new Blob([JSON.stringify({ ...state, geminiKey: undefined }, null, 2)], { type: 'application/json' });
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = `aegis-backup-${new Date().toISOString().slice(0, 10)}.json`;
+      a.click();
+      setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+      return { text: 'ดาวน์โหลดไฟล์สำรองข้อมูลเรียบร้อยครับ (ไม่รวม API Key)', trace: ['BACKUP', 'EXPORTED'], tone: 'done', mode: 'done' };
+    }
+    if (/^(?:นำเข้าข้อมูล|กู้คืนข้อมูล|import backup|restore backup)$/i.test(text.trim())) {
+      const picker = document.getElementById('backupImportInput');
+      if (!picker) return { text: 'ไม่พบตัวอ่านไฟล์สำรองในหน้านี้ครับ', trace: ['BACKUP', 'IMPORT UNAVAILABLE'], tone: '', mode: 'error' };
+      picker.value = '';
+      picker.click();
+      return { text: 'เลือกไฟล์ aegis-backup-*.json ที่เคยส่งออกจาก AEGIS OS ได้เลยครับ ระบบจะตรวจรูปแบบก่อนนำเข้าข้อมูล และจะไม่เขียนทับ API Key ปัจจุบัน', trace: ['BACKUP', 'IMPORT READY'], tone: 'done', mode: 'done' };
+    }
+    if (/^(?:ค้นหาความจำ|ค้นความจำ|search memory)\s+(.+)$/i.test(text)) {
+      const q = text.match(/^(?:ค้นหาความจำ|ค้นความจำ|search memory)\s+(.+)$/i)[1].trim().toLowerCase();
+      const hits = state.memories.filter(m => String(m.text || '').toLowerCase().includes(q)).slice(0, 10);
+      return { text: hits.length ? `พบความจำ ${hits.length} รายการ:\n${hits.map((m,i)=>`${i+1}. ${m.text}`).join('\n')}` : `ไม่พบความจำที่ตรงกับ “${q}”`, trace: ['MEMORY SEARCH', `${hits.length} HITS`], tone: '', mode: 'standby' };
+    }
+    if (/^(?:สรุปอัจฉริยะ|ภาพรวมอัจฉริยะ|smart brief|daily brief)$/i.test(text.trim())) {
+      const open = state.tasks.filter(t => !t.done);
+      const urgent = open.filter(t => t.priority === 'high');
+      const recent = state.logs.slice(-5).reverse();
+      const top = urgent[0] || open[0];
+      return { text: `AEGIS SMART BRIEF\n• งานค้าง ${open.length} รายการ (ด่วน ${urgent.length})\n• ความจำ ${state.memories.length} รายการ / ความเชื่อมโยง ${state.graphEdges.length} เส้น\n• งานที่ควรเริ่ม: ${top ? top.title : 'ยังไม่มีงานค้าง'}\n• งานที่เพิ่งเกิดขึ้น: ${recent.length ? recent.map(x => x.text).join(' | ') : 'ยังไม่มีประวัติ'}\n\nข้อเสนอ: ${urgent.length ? 'จัดการงานด่วนก่อน แล้วทบทวนงานค้างเก่า' : (open.length ? 'เลือกงานแรกในคิวและกำหนดเกณฑ์เสร็จให้ชัด' : 'กำหนดเป้าหมายใหม่ด้วยคำสั่ง “เตรียมแผน …”')}\n\nขอบเขต: สรุปจากข้อมูลภายในเครื่องเท่านั้น`, trace: ['COGNITIVE ENGINE', 'SMART BRIEF', 'LOCAL CONTEXT'], tone: 'done', mode: 'done' };
+    }
+    const priorityMatch = text.match(/^(?:ตั้งความสำคัญ|ตั้งระดับงาน|priority)\s*(?:ข้อ)?\s*(\d+)\s+(ด่วน|สูง|ปกติ|normal|high)$/i);
+    if (priorityMatch) {
+      const open = state.tasks.filter(t => !t.done);
+      const idx = Number(priorityMatch[1]) - 1;
+      if (!open[idx]) return { text: `ไม่พบงานค้างข้อ ${idx+1}`, trace: ['TASKS', 'NOT FOUND'], tone: '', mode: 'error' };
+      snapshotForUndo(`เปลี่ยนความสำคัญงาน ${open[idx].title.slice(0,16)}`);
+      open[idx].priority = /ด่วน|สูง|high/i.test(priorityMatch[2]) ? 'high' : 'normal';
+      return { text: `ปรับความสำคัญงาน “${open[idx].title}” เป็น ${open[idx].priority === 'high' ? 'ด่วน' : 'ปกติ'} แล้วครับ`, trace: ['TASKS', 'PRIORITY UPDATED'], tone: 'done', mode: 'done' };
+    }
+
+    if (/(รีเซ็ตระบบ|reset system|ล้างข้อมูลทั้งหมด)/i.test(text)) {
+      state.pending.push({ id: makeId('p'), type: 'reset_all', title: 'รีเซ็ตข้อมูลทั้งหมด', agent: 'CoreOps' });
+      return {
+        text: `${buildDryRunReport('reset_all')}\n\nยืนยันรีเซ็ตไหมครับ? พิมพ์ "ตกลง" หรือ "ยกเลิก"`,
+        trace: ['DRY-RUN', 'GUARDRAIL', 'AWAITING OK'],
+        tone: 'confirm',
+        mode: 'confirm'
+      };
+    }
+
+    // 10. Memory Vault (auto-links Knowledge Graph!)
+    const memAdd = text.match(/^(?:จำไว้ว่า|จำว่า|บันทึกความจำ|remember that|remember)\s+(.+)$/i);
+    if (memAdd) {
+      const fact = memAdd[1].trim();
+      if (ruleOn('r_hygiene') && state.memories.some(m => isSimilar(m.text, fact))) {
+        return { text: 'ข้อมูลนี้ใกล้เคียงกับความจำเดิม จึงไม่บันทึกซ้ำครับ', trace: ['MEMORY', 'DEDUPED'], tone: '', mode: 'standby' };
+      }
+      snapshotForUndo(`เพิ่มความจำ ${fact.slice(0, 16)}`);
+      state.memories.unshift({ id: makeId('m'), text: fact });
+      autoLinkText(fact, 'Memory');
+      logEvent(`บันทึกความจำ: ${fact.slice(0, 32)}`);
+      return { text: `บันทึกความจำและอัปเดตกราฟเชื่อมโยงแล้วครับ:\n"${fact}"`, trace: ['MEMORY', 'GRAPH LINKED'], tone: 'done', mode: 'done' };
+    }
+    if (/(จำอะไรไว้บ้าง|ดูความจำ|แสดงความจำ|show memory|list memory|memories)/i.test(text)) {
+      if (!state.memories.length) return { text: 'ยังไม่มีความจำที่บันทึกไว้ครับ', trace: ['MEMORY', 'EMPTY'], tone: '', mode: 'standby' };
+      return { text: `ความจำที่บันทึกไว้ (${state.memories.length} รายการ):\n${state.memories.map((m, i) => `${i + 1}. ${m.text}`).join('\n')}`, trace: ['MEMORY', `${state.memories.length} ITEMS`], tone: '', mode: 'standby' };
+    }
+    const memDel = text.match(/^(?:ลืมความจำ|ลืมข้อ|ลืม|forget)\s*(\d+)$/i);
+    if (memDel) {
+      const idx = parseInt(memDel[1], 10) - 1;
+      if (state.memories[idx]) {
+        snapshotForUndo(`ลบความจำข้อ ${idx + 1}`);
+        const removed = state.memories.splice(idx, 1)[0];
+        return { text: `ลบความจำข้อ ${idx + 1} ("${removed.text}") แล้วครับ`, trace: ['MEMORY', 'REMOVED'], tone: 'done', mode: 'done' };
+      }
+      return { text: `ไม่พบความจำข้อ ${idx + 1} ครับ`, trace: ['MEMORY', 'NOT FOUND'], tone: '', mode: 'error' };
+    }
+
+    // 11. Rules
+    if (/(ดูกฎ|แสดงกฎ|รายการกฎ|show rules|list rules|rules)/i.test(text) && !/(เปิด|ปิด|enable|disable)/.test(low)) {
+      const list = state.rules.map((r, i) => `${i + 1}. [${r.on ? 'เปิด' : 'ปิด'}] ${state.lang === 'th' ? r.name : r.en}`).join('\n');
+      return { text: `กฎอัตโนมัติ:\n${list}\n\nสั่งเปิด/ปิดได้เช่น "ปิดกฎ 3"`, trace: ['RULES', `${state.rules.filter(r => r.on).length}/${state.rules.length} ACTIVE`], tone: '', mode: 'standby' };
+    }
+    const ruleToggle = text.match(/(เปิดกฎ|ปิดกฎ|enable rule|disable rule)\s*(.+)/i);
+    if (ruleToggle) {
+      const turnOn = /(เปิด|enable)/i.test(ruleToggle[1]);
+      const target = ruleToggle[2].trim().toLowerCase();
+      const num = parseInt(target, 10);
+      const rule = (!Number.isNaN(num) && state.rules[num - 1]) ? state.rules[num - 1] : state.rules.find(r =>
+        r.name.toLowerCase().includes(target) || r.en.toLowerCase().includes(target) ||
+        (target.includes('สร้าง') && r.id === 'r_autotask') || (target.includes('ยืนยัน') && r.id === 'r_approval') ||
+        (target.includes('ด่วน') && r.id === 'r_urgent') || (target.includes('เอเจนต์') && r.id === 'r_route') ||
+        (target.includes('ซ้ำ') && r.id === 'r_hygiene') || (target.includes('โมเดล') && r.id === 'r_modelroute')
+      );
+      if (rule) {
+        snapshotForUndo(`${turnOn ? 'เปิด' : 'ปิด'}กฎ ${rule.name}`);
+        rule.on = turnOn;
+        return { text: `${turnOn ? 'เปิด' : 'ปิด'}กฎ "${rule.name}" แล้วครับ`, trace: ['RULES', turnOn ? 'ON' : 'OFF'], tone: 'done', mode: 'done' };
+      }
+      return { text: `หากฎ "${ruleToggle[2].trim()}" ไม่เจอครับ`, trace: ['RULES', 'NOT FOUND'], tone: '', mode: 'error' };
+    }
+
+    // 12. Logs, Status, Help
+    if (/(ประวัติ|log|activity)/i.test(text)) {
+      const items = state.logs.slice(-10).reverse().map(l => `• [${l.t}] ${l.text}`).join('\n');
+      return { text: items ? `ประวัติล่าสุด:\n${items}` : 'ยังไม่มีประวัติครับ', trace: ['LOG', `${state.logs.length} EVENTS`], tone: '', mode: 'standby' };
+    }
+    if (/(ช่วยอะไรได้บ้าง|คำสั่ง|help|ทำอะไรได้|วิธีใช้)/i.test(text)) {
+      return {
+        text:
+          'คำสั่งเด่นของ AEGIS OS v9.1 (Command-First):\n' +
+          '• สภาเอเจนต์: "ดีเบต <หัวข้อ>"\n' +
+          '• กราฟความจำ: "เชื่อม A -> B", "ดูกราฟความจำ", "กราฟ <หัวข้อ>"\n' +
+          '• นิสัยระบบ: "ตอบสั้นกว่านี้", "ตอบละเอียดขึ้น", "ดูวิวัฒนาการ"\n' +
+          '• จำลองผลกระทบ: "จำลอง <คำสั่ง>", "เตรียมแผน ..."\n' +
+          '• คำสั่งซ้อน & มาโคร: "A แล้ว B", "เริ่มวัน", "ปิดวัน", "ย้อนกลับก่อน..."',
+        trace: ['AEGIS v9', 'COMMAND GUIDE'],
+        tone: '',
+        mode: 'standby'
+      };
+    }
+    if (/(สถานะ|status)/i.test(text)) {
+      const open = state.tasks.filter(t => !t.done).length;
+      const done = state.tasks.filter(t => t.done).length;
+      const high = state.tasks.filter(t => !t.done && t.priority === 'high').length;
+      return {
+        text:
+          `สถานะ AEGIS OS v9.1:\n` +
+          `• งานค้าง: ${open} (ด่วน ${high}) | เสร็จ: ${done} | คลัง: ${state.archivedCount}\n` +
+          `• ความจำ: ${state.memories.length} | เส้นกราฟ: ${state.graphEdges.length} | มาโคร: ${state.macros.length}\n` +
+          `• นิสัยระบบ: ${state.persona.verbosity} | ตกลง/ยกเลิก: ${state.persona.accepts}/${state.persona.rejects}\n` +
+          `• รอยืนยัน: ${state.pending.length} | จุดย้อนกลับ: ${state.undoStack.length}`,
+        trace: ['STATUS', 'APEX'],
+        tone: '',
+        mode: 'standby'
+      };
+    }
+
+    // 13. Tasks + Anticipatory Next-Move
+    if (/(สรุปงานวันนี้|สรุปงานประจำวัน|สรุปงาน|daily review|ดูงาน|งานค้าง|show tasks|list tasks)/i.test(text)) {
+      const open = state.tasks.filter(t => !t.done);
+      const done = state.tasks.filter(t => t.done);
+      const high = open.filter(t => t.priority === 'high');
+      let out = `สรุปงานประจำวัน (${open.length} งานค้าง):\n${summarizeOpenTasks()}`;
+      if (state.pending.length) {
+        out += `\n\nรอยืนยัน (${state.pending.length}): ` + state.pending.map(p => p.title).join(', ');
+        out += `\nพิมพ์ "ตกลง" เพื่อดำเนินการ หรือ "ยกเลิก"`;
+      } else if (done.length) {
+        out = withNextMove(out, 'เคลียร์งานที่เสร็จ', `มีงานที่เสร็จแล้ว ${done.length} รายการ จะให้เก็บเข้าคลังต่อเลยไหมครับ?`);
+      } else if (high.length) {
+        out += `\n\nแนะนำเริ่มจากงานด่วน: "${high[0].title}" (${high[0].agent})`;
+      }
+      logEvent('รันสรุปงานประจำวัน');
+      return { text: out, trace: ['AUTO FLOW', 'DAILY REVIEW'], tone: 'done', mode: 'done' };
+    }
+    if (/(เคลียร์งานที่เสร็จ|เก็บงานที่เสร็จ|archive completed|clear done)/i.test(text)) {
+      const doneItems = state.tasks.filter(t => t.done);
+      if (!doneItems.length) return { text: 'ยังไม่มีงานที่เสร็จแล้วให้เก็บครับ', trace: ['FLOW', 'ARCHIVE'], tone: '', mode: 'standby' };
+      snapshotForUndo('เก็บงานที่เสร็จแล้ว');
+      state.tasks = state.tasks.filter(t => !t.done);
+      state.archivedCount += doneItems.length;
+      return { text: `เก็บงานที่เสร็จแล้ว ${doneItems.length} รายการเข้าคลังเรียบร้อยครับ`, trace: ['AUTO FLOW', 'ARCHIVED'], tone: 'done', mode: 'done' };
+    }
+    if (/(ล้างงานทั้งหมด|ลบงานทั้งหมด|clear all tasks)/i.test(text)) {
+      state.pending.push({ id: makeId('p'), type: 'clear_all_tasks', title: 'ล้างงานทั้งหมด', agent: 'LexDesk' });
+      return {
+        text: `${buildDryRunReport('clear_all_tasks')}\n\nยืนยันลบทั้งหมดไหมครับ? พิมพ์ "ตกลง" หรือ "ยกเลิก"`,
+        trace: ['DRY-RUN', 'GUARDRAIL', 'AWAITING OK'],
+        tone: 'confirm',
+        mode: 'confirm'
+      };
+    }
+    const doneMatch = text.match(/^(?:เสร็จ|ปิดงาน|ทำเสร็จ|complete|done)\s*(?:ข้อ)?\s*(\d+)$/i);
+    if (doneMatch) {
+      const open = state.tasks.filter(t => !t.done);
+      const idx = parseInt(doneMatch[1], 10) - 1;
+      if (open[idx]) {
+        snapshotForUndo(`ปิดงาน ${open[idx].title.slice(0, 16)}`);
+        open[idx].done = true;
+        logEvent(`ปิดงาน: ${open[idx].title}`);
+        const msg = withNextMove(
+          `ปิดงาน "${open[idx].title}" เรียบร้อยครับ`,
+          'เคลียร์งานที่เสร็จ',
+          'จะให้เก็บงานที่เสร็จแล้วเข้าคลังต่อเลยไหมครับ?'
+        );
+        return { text: msg, trace: ['TASKS', 'COMPLETED'], tone: 'done', mode: 'done' };
+      }
+      return { text: `ไม่พบงานค้างข้อ ${idx + 1} ครับ`, trace: ['TASKS', 'NOT FOUND'], tone: '', mode: 'error' };
+    }
+    const delMatch = text.match(/^(?:ลบงาน|ลบข้อ|delete task|remove task)\s*(?:ข้อ)?\s*(\d+)$/i);
+    if (delMatch) {
+      const open = state.tasks.filter(t => !t.done);
+      const idx = parseInt(delMatch[1], 10) - 1;
+      if (open[idx]) {
+        snapshotForUndo(`ลบงาน ${open[idx].title.slice(0, 16)}`);
+        const title = open[idx].title;
+        state.tasks = state.tasks.filter(t => t.id !== open[idx].id);
+        return { text: `ลบงาน "${title}" เรียบร้อยครับ`, trace: ['TASKS', 'DELETED'], tone: 'done', mode: 'done' };
+      }
+      return { text: `ไม่พบงานค้างข้อ ${idx + 1} ครับ`, trace: ['TASKS', 'NOT FOUND'], tone: '', mode: 'error' };
+    }
+
+    // 14. Multi-Step Goal Engine + Dry-Run Sandbox preview
+    if (/^(?:goal:|เป้าหมาย:|เตรียมแผน|เตรียม|วางแผน|ทำให้ครบ)/i.test(text) || /แคมเปญ.*ให้ครบ/i.test(text)) {
+      const plan = buildGoalPlan(text);
+      const list = plan.steps.map((s, i) => `${i + 1}. [${s.agent}/${s.priority}] ${s.title}`).join('\n');
+      const dryRun = buildDryRunReport('goal_plan', { steps: plan.steps });
+      if (ruleOn('r_approval')) {
+        state.pending.push({ id: makeId('p'), type: 'goal_plan', agent: 'LexDesk', title: plan.cleanGoal.slice(0, 32), steps: plan.steps });
+        return {
+          text: `แตกภารกิจ "${plan.cleanGoal}":\n${list}\n\n${plan.critique}\n${dryRun}\n\nพิมพ์ "ตกลง" เพื่อส่งเข้าคิวทั้งหมด หรือ "ยกเลิก"`,
+          trace: ['GOAL ENGINE', 'DRY-RUN', 'AWAITING OK'],
+          tone: 'confirm',
+          mode: 'confirm'
+        };
+      }
+      snapshotForUndo(`เพิ่มภารกิจ ${plan.cleanGoal.slice(0, 14)}`);
+      return { text: `${executePending({ type: 'goal_plan', title: plan.cleanGoal.slice(0, 32), steps: plan.steps })}\n${plan.critique}`, trace: ['GOAL ENGINE', 'AUTO-COMMITTED'], tone: 'done', mode: 'done' };
+    }
+
+    // 15. DXN Draft Flow
+    if (/(ร่างคอนเทนต์|ร่างโพสต์|dxn.*ร่าง|draft dxn|generate dxn)/i.test(text)) {
+      const topic = text.replace(/(ร่างคอนเทนต์|ร่างโพสต์|dxn|เรื่อง|draft|generate)/gi, '').trim() || 'ดูแลสุขภาพด้วยเห็ดหลินจือ';
+      const draft = `หัวข้อ: ${topic}\n\nแนวโพสต์สั้นสำหรับโซเชียล:\n"ดูแลสุขภาพเชิงป้องกันเริ่มจากกิจวัตรเล็กๆ ทุกวัน ลองสังเกตพลังงานและการพักผ่อนของตัวเองให้มากขึ้น แล้วค่อยปรับสมดุลให้เหมาะกับไลฟ์สไตล์ครับ"`;
+      if (ruleOn('r_approval')) {
+        state.pending.push({ id: makeId('p'), type: 'dxn_draft', agent: 'VoxLab', title: `ร่าง DXN: ${topic.slice(0, 28)}`, payload: draft });
+        return { text: `${draft}\n\nจะให้ส่งร่างนี้เข้าคิวงาน VoxLab เลยไหมครับ? พิมพ์ "ตกลง" หรือ "ยกเลิก"`, trace: ['VoxLab', 'AUTO FLOW', 'AWAITING OK'], tone: 'confirm', mode: 'confirm' };
+      }
+      snapshotForUndo(`เพิ่มร่าง DXN ${topic.slice(0, 14)}`);
+      state.tasks.unshift({ id: makeId('t'), title: `ร่าง DXN: ${topic.slice(0, 28)}`, agent: 'VoxLab', priority: 'normal', done: false, note: draft, createdAt: Date.now() });
+      autoLinkText(topic, 'VoxLab');
+      return { text: `${draft}\n\nส่งเข้าคิวงาน VoxLab อัตโนมัติแล้วครับ`, trace: ['VoxLab', 'AUTO-QUEUED'], tone: 'done', mode: 'done' };
+    }
+
+    // 16. Add Task (auto-links graph + duplicate check)
+    const addMatch = text.match(/^(?:เพิ่มงานด่วน|เพิ่มงาน|สร้างงาน|จดงาน|add task|new task|todo)\s*[:\-]?\s*(.+)$/i);
+    if (addMatch) {
+      const title = addMatch[1].trim();
+      if (ruleOn('r_hygiene') && state.tasks.some(t => !t.done && isSimilar(t.title, title))) {
+        return { text: `มีงานใกล้เคียง "${title}" อยู่ในคิวแล้วครับ จึงไม่เพิ่มซ้ำ`, trace: ['HYGIENE', 'DUPLICATE SKIPPED'], tone: '', mode: 'standby' };
+      }
+      snapshotForUndo(`เพิ่มงาน ${title.slice(0, 16)}`);
+      const agent = ruleOn('r_route') ? detectAgent(title) : 'LexDesk';
+      const priority = ruleOn('r_urgent') ? detectPriority(text) : 'normal';
+      state.tasks.unshift({ id: makeId('t'), title, agent, priority, done: false, createdAt: Date.now() });
+      autoLinkText(title, agent);
+      evolvePersona('agent', agent);
+      const msg = withNextMove(
+        `เพิ่มงาน "${title}" (${agent} • ${priority === 'high' ? 'ด่วน' : 'ปกติ'}) และเชื่อมลงกราฟเรียบร้อยครับ`,
+        'สรุปงานวันนี้',
+        'จะให้ดูสรุปงานค้างทั้งหมดต่อเลยไหมครับ?'
+      );
+      return { text: msg, trace: [agent, priority.toUpperCase(), 'GRAPH LINKED'], tone: 'done', mode: 'done' };
+    }
+
+    // 16.5 [AEGIS NEXT EVOLUTION] Cognitive, multi-agent, predictive and self-evolution layer
+    if (/^(?:สถานะระบบ|system status|ตรวจสอบระบบ|system diagnostics)$/i.test(text.trim())) {
+      const open = state.tasks.filter(t => !t.done).length;
+      const done = state.tasks.filter(t => t.done).length;
+      const mem = state.memories.length;
+      const pending = state.pending.length;
+      const agents = ['CORE AI','RESEARCH AI','ANALYST AI','CREATIVE AI','SECURITY AI','EXECUTOR AI'];
+      return { text: `AEGIS SYSTEM DIAGNOSTICS\n• Cognitive Engine: ACTIVE (command routing + context analysis)\n• Neural Memory: ${mem} รายการ\n• Task Queue: ${open} ค้าง / ${done} เสร็จ\n• Pending Approval: ${pending}\n• Multi-Agent Registry: ${agents.join(' • ')}\n• Predictive Monitor: ACTIVE (วิเคราะห์จากงานและ log ในเครื่อง)\n• Self-Evolution: ADVISORY MODE (เสนอการปรับปรุง ไม่แก้โค้ดเอง)\n• External AI: ${state.geminiKey ? 'API KEY CONFIGURED' : 'LOCAL FALLBACK'}\n• Real-time Audio: DISABLED\n• Hardware Integration: NOT INCLUDED`, trace: ['COGNITIVE ENGINE','SYSTEM AUDIT','6 MODULES'], tone: 'done', mode: 'done' };
+    }
+    if (/^(?:ทีมเอไอ|สร้างทีม ai|multi.?agent|agent team|แสดงทีมเอไอ)$/i.test(text.trim())) {
+      const team = [
+        ['CORE AI','วางแผนและประสานงาน'],['RESEARCH AI','ค้นคว้าและรวบรวมหลักฐาน'],
+        ['ANALYST AI','วิเคราะห์เหตุผลและความเสี่ยง'],['CREATIVE AI','ออกแบบแนวทางและทางเลือก'],
+        ['SECURITY AI','ตรวจสอบสิทธิ์และผลกระทบ'],['EXECUTOR AI','ดำเนินงานหลังได้รับอนุมัติ']
+      ];
+      return { text: `MULTI-AGENT INTELLIGENCE\n${team.map((a,i)=>`${i+1}. ${a[0]} — ${a[1]}`).join('\n')}\n\nCoordinator: CORE AI\nExecution policy: วางแผนและจำลองได้ทันที ส่วนการกระทำที่เปลี่ยนแปลงข้อมูลต้องผ่านการยืนยัน`, trace: ['MULTI-AGENT','ORCHESTRATOR','6 AGENTS'], tone: 'done', mode: 'done' };
+    }
+    const agentMatch = text.match(/^(?:ให้ทีมเอไอ|วิเคราะห์หลายเอเจนต์|multi.?agent analyze)\s+(.+)$/i);
+    if (agentMatch) {
+      const topic = agentMatch[1].trim();
+      const debate = runLocalDebate(topic);
+      return { text: `MULTI-AGENT REVIEW: ${topic}\n\n${debate}\n\n[CORE AI] สรุป: ใช้ข้อเสนอที่ตรวจสอบได้เป็นหลัก และแยกสมมติฐานออกจากข้อเท็จจริง`, trace: ['CORE AI','RESEARCH AI','ANALYST AI','SECURITY AI'], tone: 'debate', mode: 'debate' };
+    }
+    if (/^(?:คาดการณ์|วิเคราะห์ล่วงหน้า|predict|predictive intelligence|ตรวจความเสี่ยง)$/i.test(text.trim())) {
+      const openTasks = state.tasks.filter(t => !t.done);
+      const urgent = openTasks.filter(t => t.priority === 'high');
+      const old = openTasks.filter(t => Date.now() - (t.createdAt || Date.now()) > 3*86400000);
+      const repeated = Object.entries(state.commandFreq || {}).filter(([,n]) => n >= 3).sort((a,b)=>b[1]-a[1]).slice(0,3);
+      const risks = [];
+      if (urgent.length) risks.push(`มีงานเร่งด่วน ${urgent.length} รายการ ควรจัดลำดับก่อน`);
+      if (old.length) risks.push(`มีงานค้างเกิน 3 วัน ${old.length} รายการ ควรทบทวนหรือยกเลิก`);
+      if (state.pending.length) risks.push(`มีรายการรออนุมัติ ${state.pending.length} รายการ`);
+      if (repeated.length) risks.push(`คำสั่งที่ใช้ซ้ำ: ${repeated.map(([k,n])=>`${k} (${n})`).join(', ')}`);
+      if (!risks.length) risks.push('ยังไม่พบสัญญาณเสี่ยงจากข้อมูลภายในที่มี');
+      return { text: `PREDICTIVE INTELLIGENCE\n• งานค้าง: ${openTasks.length}\n• งานเร่งด่วน: ${urgent.length}\n• งานอายุเกิน 3 วัน: ${old.length}\n\nสัญญาณและข้อเสนอ:\n${risks.map((r,i)=>`${i+1}. ${r}`).join('\n')}\n\nขอบเขต: เป็นการประเมินจากข้อมูลใน AEGIS เท่านั้น ไม่ใช่การพยากรณ์เหตุการณ์ภายนอก`, trace: ['PREDICTIVE ENGINE','RISK SCAN','LOCAL DATA'], tone: urgent.length || old.length ? 'confirm' : 'done', mode: urgent.length || old.length ? 'confirm' : 'done' };
+    }
+    if (/^(?:วิวัฒนาการ|self.?evolution|ตรวจสอบตัวเอง|ประเมินตัวเอง|แผนพัฒนาระบบ)$/i.test(text.trim())) {
+      const open = state.tasks.filter(t=>!t.done).length;
+      const suggestions = [
+        'เพิ่มชุดทดสอบคำสั่งภาษาไทย/อังกฤษและกรณีขอบ (command regression tests)',
+        'เพิ่มการประเมินคุณภาพคำตอบและแหล่งอ้างอิงก่อนแสดงผล',
+        'เพิ่มหน้าต่างอนุมัติแยกตามระดับความเสี่ยง พร้อมบันทึก audit trail',
+        'เพิ่มระบบสำรอง/กู้คืนข้อมูลความจำและงาน พร้อม export/import',
+        'แยก agent orchestration ออกจาก UI เพื่อดูแลและทดสอบง่ายขึ้น'
+      ];
+      return { text: `SELF-EVOLUTION REPORT\n• งานในคิว: ${open}\n• ความจำ: ${state.memories.length}\n• ประวัติเหตุการณ์: ${state.logs.length}\n• สถานะ: ADVISORY ONLY — ไม่มีการแก้ source code อัตโนมัติ\n\nข้อเสนอการพัฒนาตามลำดับ:\n${suggestions.map((x,i)=>`${i+1}. ${x}`).join('\n')}\n\nแนวทางปลอดภัย: สร้างรุ่นทดลอง → ทดสอบ → เปรียบเทียบ → ขออนุมัติ → จึงนำไปใช้`, trace: ['SELF-EVOLUTION','HEALTH CHECK','ROADMAP'], tone: 'done', mode: 'done' };
+    }
+    if (/^(?:ตรวจสอบความปลอดภัย|security audit|ตรวจสิทธิ์)$/i.test(text.trim())) {
+      return { text: `AEGIS SECURITY REVIEW\n• การเปลี่ยนแปลงข้อมูล: ใช้ confirmation guardrail ในคำสั่งที่รองรับ\n• Undo: ${state.undoStack.length} snapshot\n• Pending actions: ${state.pending.length}\n• API key: ${state.geminiKey ? 'ตั้งค่าแล้ว — ห้ามส่งออกใน log' : 'ยังไม่ตั้งค่า'}\n• Local storage: ใช้เก็บสถานะบนอุปกรณ์นี้\n• ข้อควรระวัง: อย่าแชร์ไฟล์ export ที่มีข้อมูลส่วนตัว; ตรวจสอบ API key และจำกัดสิทธิ์ key ที่ผู้ให้บริการ\n• ข้อจำกัด: การตรวจนี้เป็น static/runtime self-check ไม่ใช่ penetration test`, trace: ['SECURITY AI','GUARDRAIL','AUDIT'], tone: 'done', mode: 'done' };
+    }
+    if (/^(?:ดูกราฟความจำ|memory graph|แสดงเครือข่ายความจำ)$/i.test(text.trim())) {
+      const links = (state.graphEdges || []).slice(-12);
+      const memories = (state.memories || []).slice(-8);
+      return { text: `NEURAL MEMORY GRAPH\n• Memory nodes: ${state.memories.length}\n• Relationship edges: ${state.graphEdges?.length || 0}\n\nความจำล่าสุด:\n${memories.length ? memories.map((m,i)=>`${i+1}. ${typeof m === 'string' ? m : (m.text || m.fact || JSON.stringify(m))}`).join('\n') : 'ยังไม่มีข้อมูลความจำ'}\n\nความเชื่อมโยงล่าสุด:\n${links.length ? links.map(l=>`• ${l.from} —[${l.rel || 'related'}]→ ${l.to}`).join('\n') : 'ยังไม่มีเส้นเชื่อม'}`, trace: ['NEURAL MEMORY','GRAPH QUERY'], tone: 'done', mode: 'done' };
+    }
+
+    // 17. General Command + Auto Debate on hard decisions
+    const agent = ruleOn('r_route') ? detectAgent(text) : 'LexDesk';
+    const priority = ruleOn('r_urgent') ? detectPriority(text) : 'normal';
+    evolvePersona('agent', agent);
+
+    // Subtle auto-trigger for comparison/dilemma questions
+    if (/(ควรเลือก|แบบไหนดี|อันไหนดี|คุ้มกว่า|versus| vs )/i.test(text)) {
+      const deb = runLocalDebate(text);
+      return { text: deb, trace: ['AUTO-DEBATE', '4 AGENTS'], tone: 'debate', mode: 'debate' };
+    }
+
+    const route = chooseExecutionTier(text);
+    const trace = [agent, route.tier];
+    let replyText = '';
+    updateHeaderMeta(route.tier);
+
+    if (route.useApi) {
+      try { replyText = await callGemini(text, agent); } catch (_) { trace[1] = 'FALLBACK LOCAL'; }
+    }
+    if (!replyText) {
+      const short = state.persona.verbosity === 'short';
+      if (agent === 'CoreOps') replyText = short ? `CoreOps รับงานแล้ว: แยกจุดเสี่ยง → เขียน pytest → ยืนยันผล` : `รับคำสั่งเข้าโซน CoreOps แล้วครับ\n1. แยกโมดูลและตรวจจุดเสี่ยงก่อนแก้\n2. เขียนเทสต์สั้นด้วย pytest ยืนยันผล\n3. สรุปจุดแก้ไขพร้อมนำไปรันต่อ`;
+      else if (agent === 'CadForge') replyText = short ? `CadForge รับงานแล้ว: พารามิเตอร์ → โครง 3D → ตรวจก่อน export` : `รับคำสั่งเข้าโซน CadForge แล้วครับ\nลำดับงาน: กำหนดพารามิเตอร์หลัก → วางโครงสคริปต์/ขนาดอ้างอิง → ตรวจความคลาดเคลื่อนก่อน export`;
+      else if (agent === 'VoxLab') replyText = `รับคำสั่งเข้าโซน VoxLab แล้วครับ ถ้าต้องการสร้างร่างส่งเข้าคิว สั่ง "ร่างคอนเทนต์ DXN เรื่อง ..." ได้เลย`;
+      else replyText = `รับคำสั่งเข้าโซน LexDesk แล้วครับ ลองสั่ง "ดีเบต ...", "เตรียมแผน ..." หรือตั้ง Gemini API Key เพื่อเปิดสมอง LIVE ได้เลย`;
+    }
+
+    if (/(ทำ|สร้าง|เขียน|แก้|ออกแบบ|ช่วย|เช็ก|ตรวจ|refactor|build|fix|create|write|debug)/i.test(text) && ruleOn('r_autotask')) {
+      const dup = ruleOn('r_hygiene') && state.tasks.some(t => !t.done && isSimilar(t.title, text));
+      if (!dup) {
+        snapshotForUndo(`สร้างงานอัตโนมัติ ${text.slice(0, 14)}`);
+        state.tasks.unshift({ id: makeId('t'), title: text.length > 48 ? text.slice(0, 48) + '…' : text, agent, priority, done: false, createdAt: Date.now() });
+        autoLinkText(text, agent);
+        trace.push(priority === 'high' ? 'AUTO-TASK • HIGH' : 'AUTO-TASK');
+      }
+    }
+
+    logEvent(`ประมวลผล [${agent}]: ${text.slice(0, 28)}`);
+    return { text: replyText, trace, tone: 'done', mode: 'done' };
+  }
+
+  async function handleCommand(rawText) {
+    const text = rawText.trim();
+    if (!text) return;
+
+    pushMsg('user', text);
+    beep('send');
+    setCoreMode('routing');
+
+    const key = normText(text);
+    state.commandFreq[key] = (state.commandFreq[key] || 0) + 1;
+
+    const steps = splitCompound(text);
+    showThinking();
+
+    if (steps.length > 1) {
+      setCoreMode('planning', 0, `กำลังรันคำสั่งซ้อน ${steps.length} ขั้นตอน...`);
+      const results = [];
+      let finalTone = 'done';
+      let finalMode = 'done';
+      for (let i = 0; i < steps.length; i++) {
+        const res = await executeSingle(steps[i], true);
+        results.push(`${i + 1}. ${steps[i]}\n${res.text}`);
+        if (res.mode === 'confirm') { finalMode = 'confirm'; finalTone = 'confirm'; }
+        else if (res.mode === 'debate' && finalMode !== 'confirm') { finalMode = 'debate'; finalTone = 'debate'; }
+        else if (res.mode === 'error' && finalMode !== 'confirm') { finalMode = 'error'; finalTone = ''; }
+      }
+      hideThinking();
+      beep(finalMode === 'confirm' ? 'confirm' : (finalMode === 'error' ? 'error' : 'done'));
+      updateHeaderMeta();
+      setCoreMode(finalMode, finalMode === 'confirm' ? 0 : 2400);
+      pushMsg('aegis', results.join('\n\n'), ['CHAIN', `${steps.length} STEPS`], finalTone);
+      saveState();
+      return;
+    }
+
+    const res = await executeSingle(steps[0], false);
+    hideThinking();
+
+    let extraHint = '';
+    if (steps[0].length >= 10 && state.commandFreq[key] === 3 && !state.macros.some(m => m.name.toLowerCase() === steps[0].toLowerCase())) {
+      extraHint = `\n\n(คุณสั่งคำสั่งนี้ครบ 3 ครั้งแล้ว ตั้งทางลัดได้ด้วย: "ตั้งมาโคร <ชื่อสั้น> = ${steps[0]}")`;
+    }
+
+    beep(res.mode === 'confirm' ? 'confirm' : (res.mode === 'debate' ? 'debate' : (res.mode === 'error' ? 'error' : 'done')));
+    updateHeaderMeta();
+    setCoreMode(res.mode || 'standby', res.mode === 'confirm' ? 0 : 2200);
+    pushMsg('aegis', res.text + extraHint, res.trace, res.tone);
+    saveState();
+  }
+
+  document.getElementById('cmdForm').addEventListener('submit', (e) => {
+    e.preventDefault();
+    const input = document.getElementById('cmdInput');
+    const val = input.value;
+    input.value = '';
+    handleCommand(val);
+  });
+
+  // Safe JSON backup restore: validate and whitelist fields; preserve current API key.
+  const backupPicker = document.getElementById('backupImportInput');
+  if (backupPicker) backupPicker.addEventListener('change', async () => {
+    const file = backupPicker.files && backupPicker.files[0];
+    if (!file) return;
+    try {
+      if (file.size > 5 * 1024 * 1024) throw new Error('ไฟล์ใหญ่เกิน 5 MB');
+      const imported = JSON.parse(await file.text());
+      if (!imported || typeof imported !== 'object' || Array.isArray(imported)) throw new Error('รูปแบบ JSON ไม่ถูกต้อง');
+      const allowedArrays = ['tasks', 'memories', 'graphEdges', 'macros', 'rules', 'logs'];
+      for (const key of allowedArrays) if (imported[key] !== undefined && !Array.isArray(imported[key])) throw new Error(`ข้อมูล ${key} ไม่ถูกต้อง`);
+      const keepKey = state.geminiKey;
+      snapshotForUndo('ก่อนกู้คืนข้อมูลสำรอง');
+      const base = DEFAULT_STATE();
+      const next = { ...base, ...state };
+      for (const key of allowedArrays) if (Array.isArray(imported[key])) next[key] = imported[key].slice(0, key === 'logs' ? 200 : 500);
+      if (imported.persona && typeof imported.persona === 'object') next.persona = { ...DEFAULT_PERSONA(), ...imported.persona };
+      if (typeof imported.lang === 'string' && ['th','en'].includes(imported.lang)) next.lang = imported.lang;
+      next.geminiKey = keepKey;
+      next.pending = [];
+      next.undoStack = state.undoStack;
+      state = next;
+      saveState();
+      renderStream();
+      pushMsg('aegis', 'กู้คืนข้อมูลสำรองเรียบร้อยแล้วครับ (คง API Key ปัจจุบันและล้างรายการรออนุมัติเพื่อความปลอดภัย)', ['BACKUP', 'RESTORED', 'VALIDATED'], 'done');
+      saveState();
+    } catch (err) {
+      pushMsg('aegis', `นำเข้าข้อมูลไม่สำเร็จ: ${err.message || 'ไฟล์ไม่ถูกต้อง'}`, ['BACKUP', 'IMPORT FAILED'], '');
+    } finally { backupPicker.value = ''; }
+  });
+
+  const hintsTh = [
+    'ลองพิมพ์: "สถานะระบบ" • "ทีมเอไอ" • "ตรวจสอบความปลอดภัย"',
+    'Predictive: "คาดการณ์" • Self-Evolution: "ตรวจสอบตัวเอง"',
+    'Multi-Agent: "ให้ทีมเอไอวิเคราะห์ ..." • "ดูกราฟความจำ"',
+    'สั่งงานทั้งหมดจากช่องเดียว — ไม่ต้องกดปุ่ม'
+  ];
+  let hintIdx = 0;
+  setInterval(() => {
+    hintIdx = (hintIdx + 1) % hintsTh.length;
+    document.getElementById('quietHint').textContent = hintsTh[hintIdx];
+  }, 6000);
+
+  // Clean 3D Gyroscopic Holographic Core
+  const canvas = document.getElementById('coreCanvas');
+  let ctx = null;
+  try { ctx = canvas && canvas.getContext ? canvas.getContext('2d', { alpha: true }) : null; } catch (_) {}
+  let W = 0, H = 0, DPR = 1;
+  let pointerX = 0, pointerY = 0, targetPX = 0, targetPY = 0;
+  const particles = Array.from({ length: 34 }, () => ({
+    angle: Math.random() * Math.PI * 2,
+    radius: 0.28 + Math.random() * 0.21,
+    speed: (Math.random() * 0.004 + 0.0015) * (Math.random() > 0.5 ? 1 : -1),
+    size: 0.7 + Math.random() * 1.4,
+    alpha: 0.16 + Math.random() * 0.45,
+    z: (Math.random() - 0.5) * 0.6
+  }));
+
+  function resize() {
+    if (!canvas || !ctx) return;
+    const rect = canvas.getBoundingClientRect();
+    DPR = Math.min(window.devicePixelRatio || 1, 2);
+    W = Math.max(1, rect.width);
+    H = Math.max(1, rect.height);
+    canvas.width = Math.round(W * DPR);
+    canvas.height = Math.round(H * DPR);
+    ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
+  }
+  window.addEventListener('resize', resize, { passive: true });
+  window.addEventListener('orientationchange', () => setTimeout(resize, 180), { passive: true });
+  if (window.visualViewport) window.visualViewport.addEventListener('resize', resize, { passive: true });
+  if (window.ResizeObserver && canvas) {
+    try { new ResizeObserver(resize).observe(canvas); } catch (_) {}
+  }
+  resize();
+  window.addEventListener('pointermove', (e) => {
+    targetPX = (e.clientX / window.innerWidth - 0.5) * 2;
+    targetPY = (e.clientY / window.innerHeight - 0.5) * 2;
+  }, { passive: true });
+
+  function drawRing(cx, cy, r, tiltX, tiltY, rot, segs, color, alpha, width, dash = []) {
+    ctx.save();
+    ctx.translate(cx, cy);
+    ctx.rotate(rot);
+    ctx.scale(1, Math.max(0.24, Math.cos(tiltX)));
+    ctx.beginPath();
+    ctx.setLineDash(dash);
+    ctx.arc(0, 0, r, 0, Math.PI * 2);
+    ctx.strokeStyle = `rgba(${color}, ${alpha})`;
+    ctx.lineWidth = width;
+    ctx.stroke();
+    ctx.setLineDash([]);
+    if (segs > 0) {
+      for (let i = 0; i < segs; i++) {
+        const a = (Math.PI * 2 * i) / segs + tiltY;
+        ctx.beginPath();
+        ctx.moveTo(Math.cos(a) * (r - 4), Math.sin(a) * (r - 4));
+        ctx.lineTo(Math.cos(a) * (r + 4), Math.sin(a) * (r + 4));
+        ctx.strokeStyle = `rgba(${color}, ${alpha * 1.15})`;
+        ctx.lineWidth = 1;
+        ctx.stroke();
+      }
+    }
+    ctx.restore();
+  }
+
+  let t = 0;
+  function frame() {
+    if (!ctx || !W || !H) { requestAnimationFrame(frame); return; }
+    const info = MODE_COLORS[coreMode] || MODE_COLORS.standby;
+    t += 0.012 * info.speed;
+    pointerX += (targetPX - pointerX) * 0.06;
+    pointerY += (targetPY - pointerY) * 0.06;
+    ctx.clearRect(0, 0, W, H);
+    const cx = W * 0.5 + pointerX * 9;
+    const cy = H * 0.48 + pointerY * 7;
+    const R = Math.min(W, H) * 0.34;
+    const rgb = info.rgb;
+
+    const halo = ctx.createRadialGradient(cx, cy, R * 0.1, cx, cy, R * 1.48);
+    halo.addColorStop(0, `rgba(${rgb}, 0.24)`);
+    halo.addColorStop(0.45, `rgba(${rgb}, 0.08)`);
+    halo.addColorStop(1, 'rgba(3, 7, 18, 0)');
+    ctx.fillStyle = halo;
+    ctx.beginPath();
+    ctx.arc(cx, cy, R * 1.48, 0, Math.PI * 2);
+    ctx.fill();
+
+    for (const p of particles) {
+      p.angle += p.speed * info.speed;
+      const pr = Math.min(W, H) * p.radius;
+      const px = cx + Math.cos(p.angle) * pr * 1.12;
+      const py = cy + Math.sin(p.angle + p.z) * pr * 0.9;
+      ctx.beginPath();
+      ctx.arc(px, py, p.size, 0, Math.PI * 2);
+      ctx.fillStyle = `rgba(${rgb}, ${p.alpha * (0.7 + 0.3 * Math.sin(t * 2 + p.angle))})`;
+      ctx.fill();
+    }
+
+    drawRing(cx, cy, R * 1.14, 0, 0, t * 0.14, 0, rgb, 0.16, 1, [2, 10]);
+    drawRing(cx, cy, R * 1.02, 0.08 + pointerY * 0.12, t * 0.12, -t * 0.22, 36, rgb, 0.22, 1);
+    drawRing(cx, cy, R * 0.88, 1.08 + Math.sin(t * 0.5) * 0.2 + pointerY * 0.22, t * 0.4, t * 0.48, 0, rgb, 0.46, 1.6, [36, 12, 8, 12]);
+    drawRing(cx, cy, R * 0.72, 1.24 + Math.cos(t * 0.6) * 0.18 - pointerX * 0.18, -t * 0.55, -t * 0.72 + 1.1, 0, rgb, 0.58, 1.5, [26, 9]);
+    drawRing(cx, cy, R * 0.56, 0.62 + Math.sin(t * 0.8) * 0.25, t * 0.8, t * 0.95 + 0.5, 18, rgb, 0.38, 1.1);
+
+    ctx.save();
+    ctx.translate(cx, cy);
+    for (let i = 0; i < 3; i++) {
+      const a0 = t * (i % 2 === 0 ? 1.1 : -1.35) + (i * Math.PI * 2) / 3;
+      ctx.beginPath();
+      ctx.arc(0, 0, R * (0.42 + i * 0.045), a0, a0 + 0.92);
+      ctx.strokeStyle = `rgba(${rgb}, ${0.58 - i * 0.12})`;
+      ctx.lineWidth = 2.1;
+      ctx.lineCap = 'round';
+      ctx.stroke();
+    }
+    ctx.restore();
+
+    const pulse = 1 + Math.sin(t * 2.8) * 0.06;
+    const core = ctx.createRadialGradient(cx, cy, 1, cx, cy, R * 0.34 * pulse);
+    core.addColorStop(0, 'rgba(255, 255, 255, 0.96)');
+    core.addColorStop(0.28, `rgba(${rgb}, 0.82)`);
+    core.addColorStop(0.65, `rgba(${rgb}, 0.22)`);
+    core.addColorStop(1, `rgba(${rgb}, 0)`);
+    ctx.fillStyle = core;
+    ctx.beginPath();
+    ctx.arc(cx, cy, R * 0.34 * pulse, 0, Math.PI * 2);
+    ctx.fill();
+
+    ctx.beginPath();
+    ctx.arc(cx, cy, R * 0.16 * pulse, 0, Math.PI * 2);
+    ctx.strokeStyle = `rgba(255, 255, 255, 0.65)`;
+    ctx.lineWidth = 1.2;
+    ctx.stroke();
+
+    requestAnimationFrame(frame);
+  }
+  if (ctx) {
+    document.documentElement.classList.add('js-core-ready');
+    requestAnimationFrame(frame);
+  }
+
+  // Progressive Web App: cache the shell for offline reopening where supported.
+  if ('serviceWorker' in navigator && /^https?:$/.test(location.protocol)) {
+    window.addEventListener('load', () => navigator.serviceWorker.register('./sw.js').catch(() => {}), { once: true });
+  }
+
+  updateHeaderMeta();
+  const bootFallback = document.getElementById('bootFallback');
+  if (bootFallback) bootFallback.remove();
+  if (!state.messages.length) {
+    pushMsg('aegis', 'AEGIS OS v9.1 พร้อมใช้งานแล้วครับ — เพิ่มระบบสำรอง/กู้คืน, ค้นหาความจำ, สรุปอัจฉริยะ และตรวจสุขภาพระบบ, ระบบปรับนิสัยอัตโนมัติ, กราฟความจำ, Dry-Run จำลองผลกระทบ และ Anticipatory Next-Move ครบแล้ว ลองสั่ง "ดีเบต ...", "ดูกราฟความจำ", หรือ "ดูวิวัฒนาการ" ได้เลย', ['AEGIS v9.1', 'APEX ZERO-BUTTON']);
+  } else {
+    renderStream();
+  }
+  if (state.pending.length) {
+    setCoreMode('confirm', 0, `รอยืนยัน ${state.pending.length} รายการ — พิมพ์ "ตกลง" หรือ "ยกเลิก"`);
+  }
+})();
+</script>
+</body>
+</html>
